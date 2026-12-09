@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>苏州公交线路资料库</title>
+<style>
+:root{--navy:#12314f;--navy-soft:#1d4a72;--gold:#b8892b;--gold-soft:#f5ecd8;--bg:#f6f4ef;--panel:#fff;--line:#e3ded2;--text:#23303c;--muted:#6c7883;--mark:#ffe38a;--warn:#a8472c}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;font-size:15px;line-height:1.6}
+[hidden],.hidden{display:none!important}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 20px 50px}
+header.hero{border-bottom:3px solid var(--navy);padding-bottom:18px;margin-bottom:20px}
+.eyebrow{color:var(--gold);font-size:12px;letter-spacing:.18em;font-weight:700}
+h1{font-size:clamp(24px,4vw,38px);line-height:1.2;margin:8px 0 6px;color:var(--navy)}
+.subtitle{color:var(--muted);margin:0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:10px;padding:12px 15px}
+.stat-num{display:block;font-size:28px;font-weight:700;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums}
+.stat-label{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px;box-shadow:0 2px 10px rgba(18,49,79,.04)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tab{background:transparent;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 14px;font-weight:600}
+.tab.active{color:var(--navy);border-bottom-color:var(--gold)}
+.controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:9px;align-items:center}
+input[type=search],input[type=text],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fcfbf8;color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+button{font:inherit;font-size:13px;cursor:pointer;border-radius:8px;padding:8px 12px;border:1px solid var(--navy);background:var(--navy);color:#fff;white-space:nowrap}
+button.ghost{background:#fff;color:var(--navy);border-color:var(--line)}
+button.primary{background:var(--navy);color:#fff}
+button.danger{background:#fff;color:var(--warn);border-color:#e8c7bb}
+button:hover{opacity:.88}
+.chips,.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.chips label{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:13px;cursor:pointer}
+.chips input{accent-color:var(--gold)}
+.status{margin:12px 0 8px;font-size:13px;color:var(--muted);min-height:20px}
+.action-spacer{flex:1}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:850px;font-size:13.5px}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:9px 11px;font-weight:600;white-space:nowrap}
+tbody td{padding:9px 11px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:#fbfaf7}
+tbody tr.data:hover{background:var(--gold-soft)}
+.route-name{font-weight:700;color:var(--navy)}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:1px 7px;border-radius:10px;background:#eef2f6;color:var(--navy-soft);vertical-align:middle}
+.meta{color:var(--muted);font-size:12px}
+.endpoints{min-width:190px}
+.stops{word-break:break-word;line-height:1.75;color:#475569}
+details summary{color:var(--navy-soft);cursor:pointer}
+.actions{white-space:nowrap}
+.actions button{padding:5px 8px;margin-right:3px;font-size:12px}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;background:#fbfaf7;border:1px dashed var(--line);border-radius:8px;margin-top:10px}
+mark{background:var(--mark);color:#2a2312;padding:0 1px;border-radius:2px}
+.pager{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.pager button{padding:6px 11px;font-size:12px}
+footer.note{color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:13px;line-height:1.9}
+footer.note a{color:var(--navy-soft)}
+.overlay{position:fixed;inset:0;background:#0f172a77;display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:5}
+.overlay.show{display:flex}
+.modal{width:min(760px,100%);background:#fff;border-radius:14px;padding:20px;box-shadow:0 16px 48px #0f172a44}
+.modal h2{margin:0 0 16px;font-size:20px;color:var(--navy)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-row label{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-bottom:5px}
+.form-row input,.form-row textarea{width:100%}
+.form-row textarea{min-height:84px;resize:vertical}
+.span-2{grid-column:span 2}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(max-width:850px){.controls{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.wrap{padding:16px 10px 35px}.stats{gap:8px}.stat{padding:10px}.stat-num{font-size:23px}.form-grid{grid-template-columns:1fr}.span-2{grid-column:auto}.chips{gap:7px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">蘇州市公交 · 線路資料庫</div>
+    <h1>蘇州公交線路、站點知識庫</h1>
+    <p class="subtitle">線路搜尋與站點反查 · 票價、班距及資料來源 · 可管理並保存資料</p>
+  </header>
+  <section class="stats" aria-label="資料概況">
+    <div class="stat"><span class="stat-num" id="statRoutes">—</span><span class="stat-label">資料記錄總數</span></div>
+    <div class="stat"><span class="stat-num" id="statLines">—</span><span class="stat-label">線路資料數</span></div>
+    <div class="stat"><span class="stat-num" id="statStations">—</span><span class="stat-label">去重站點數</span></div>
+    <div class="stat"><span class="stat-num" id="statHits">—</span><span class="stat-label">站點出現總次數</span></div>
+  </section>
+  <section class="panel">
+    <div class="tabs">
+      <button class="tab active" id="tabRoute" type="button">線路搜尋</button>
+      <button class="tab" id="tabStation" type="button">站點反查</button>
+    </div>
+    <div class="controls">
+      <input id="query" type="search" autocomplete="off" aria-label="關鍵字搜尋" placeholder="輸入線路、站名、起訖點、票價或班距…">
+      <select id="kindFilter"><option value="">全部資料類型</option></select>
+      <select id="categoryFilter"><option value="">全部線路類別</option></select>
+      <button class="ghost" id="clearBtn" type="button">清除條件</button>
+    </div>
+    <div class="chips">
+      <label><input id="exactStop" type="checkbox"> 站名精確匹配</label>
+      <span class="action-spacer"></span>
+      <button class="ghost" id="exportBtn" type="button">下載目前結果 CSV</button>
+      <button class="ghost" id="importBtn" type="button">匯入 CSV</button>
+      <input id="csvFile" class="hidden" type="file" accept=".csv,text/csv">
+      <button id="addBtn" type="button">＋ 新增線路</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+    <div id="viewRoute">
+      <div class="table-wrap"><table>
+        <thead><tr><th>線路名稱</th><th>類別</th><th>起訖點</th><th>站點資料</th><th>票價 / 班距</th><th>線路詳情 / 操作</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <div class="empty" id="emptyRoute" hidden>沒有符合條件的資料。</div>
+    </div>
+    <div id="viewStation" hidden>
+      <div class="table-wrap"><table>
+        <thead><tr><th>站點（原文）</th><th style="text-align:right">經過線路</th><th>線路名稱</th><th>起訖點</th></tr></thead>
+        <tbody id="stationRows"></tbody>
+      </table></div>
+      <div class="empty" id="emptyStation" hidden>沒有符合條件的站點。輸入站名關鍵字試試。</div>
+    </div>
+    <div class="pager">
+      <button class="ghost" id="prev" type="button">上一頁</button>
+      <span id="pageInfo">—</span>
+      <button class="ghost" id="next" type="button">下一頁</button>
+      <span id="resultInfo"></span>
+    </div>
+  </section>
+  <footer class="note" id="footerNote">資料來源請查看各筆原始連結；新增、編輯、刪除及匯入資料會保存在此瀏覽器。</footer>
+</div>
+<div class="overlay" id="overlay">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">新增线路</h2>
+    <div class="form-grid" id="formGrid"></div>
+    <div class="modal-actions">
+      <button id="cancelBtn" type="button">取消</button>
+      <button class="primary" id="saveBtn" type="button">保存</button>
+    </div>
+  </section>
+</div>
+<script>
+"use strict";
+var FIELDS=["point_id","name","kind","category","topic_listed","endpoints","stop_count","has_stops","stop_separator","operating_hours","fare","headway","publish_date","parse_warning","stops","source_url"];
+var LABELS={point_id:"资料编号",name:"线路名称",kind:"资料类型",category:"线路类别",topic_listed:"专题收录",endpoints:"起讫点",stop_count:"站点数",has_stops:"有站点资料",stop_separator:"站点分隔符",operating_hours:"运营时间",fare:"票价",headway:"发车间隔",publish_date:"发布日期",parse_warning:"资料提示",stops:"沿途站点",source_url:"来源网址"};
+var TEXT_FIELDS=["operating_hours","headway","parse_warning","stops"];
+var STORAGE_KEY="suzhou_bus_routes_v1";
+var DEFAULT_RECORDS=[{"point_id":"1549","name":"苏州1005路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"星港街东首末站-华林幼儿园","stop_count":"19","has_stops":"Y","stop_separator":"、","operating_hours":"星港街东首末站-华林幼儿园（首班车06:00、末班车21:00） 华林幼儿园-星港街东首末站（首班车06:30、末班车20:30）","fare":"1元","headway":"","publish_date":"12/12/2019 16:28","parse_warning":"","stops":"星港街东|东方之门|李公堤|水巷邻里|御湖煕岸|城邦花园东|高和路星洲街东|星波街高和路北|高尔夫花园|李公堤南|金鸡湖大酒店|金湖|邻瑞广场北|邻瑞广场|金鸡湖学校|双湖花园四期|双湖花园三期|水墨江南|华林幼儿园","source_url":"https://m.suzhouhui.com/point/1549.html"},{"point_id":"1551","name":"苏州公交高峰2号","kind":"線路資料","category":"高峰线路","topic_listed":"Y","endpoints":"苏州第二图书馆南-苏州第二图书馆南","stop_count":"6","has_stops":"Y","stop_separator":"、","operating_hours":"苏州第二图书馆南-苏州第二图书馆南（首班车08：15、末班车17:20）","fare":"1元或2元","headway":"","publish_date":"20/12/2019 9:30","parse_warning":"","stops":"苏州第二图书馆南|水韵花都家园南|聚茂街文灵路东|水韵花都家园|水韵花都家园南|苏州第二图书馆南","source_url":"https://m.suzhouhui.com/point/1551.html"},{"point_id":"1552","name":"苏州公交斜塘专线","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"邻瑞广场-淞泽家园六区","stop_count":"13","has_stops":"Y","stop_separator":"、","operating_hours":"邻瑞广场-淞泽家园六区（07：00-11:00、14:00-18:00，发车间隔25分钟）、淞泽家园六区-邻瑞广场（07:00-11:30、14:30-18:30，发车间隔25分钟）。","fare":"","headway":"","publish_date":"12/12/2019 17:21","parse_warning":"","stops":"邻瑞广场|橄榄湾南|金色尚城南|荷韵新村南区|莲花新村六区东|莲花新村五区|创意产业园东|创意产业园西|创意产业园|生物医药产业园|中科院纳米所西|腾飞创新园|淞泽家园六区","source_url":"https://m.suzhouhui.com/point/1552.html"},{"point_id":"1653","name":"苏州公交1路","kind":"線路資料","category":"常规公交","topic_listed":"Y","endpoints":"公交一路新村-苏州站北广场公交枢纽","stop_count":"23","has_stops":"Y","stop_separator":"-","operating_hours":"公交一路新村-苏州站北广场公交枢纽（首班车05:00、末班车22:30）、苏州站北广场公交枢纽-公交一路新村（首班车05:00、末班车23:00）。","fare":"1路公交车票价2元（3月、4月、10月、11月票价为1元）。","headway":"","publish_date":"19/12/2019 10:11","parse_warning":"","stops":"公交一路新村|枫津路石湖路南|枫津路|吴中汽车站南|石湖东路|吴中商城|东吴塔|吴中区人民医院|南门二村|团结桥|团结桥北|人民桥南|南门|工人文化宫|三元坊|苏州图书馆|饮马桥|乐桥北|察院场观前街西|接驾桥|北寺塔|平门|苏州站北广场公交枢纽","source_url":"https://m.suzhouhui.com/point/1653.html"},{"point_id":"1654","name":"苏州公交夜1路","kind":"線路資料","category":"夜间路线","topic_listed":"Y","endpoints":"苏州站北广场公交枢纽——公交一路新村","stop_count":"21","has_stops":"Y","stop_separator":"-","operating_hours":"苏州站北广场公交枢纽——公交一路新村 23:30、0:00、0:30、1:00、1:30、2:00、3:00、3:30、4:00、4:30 公交一路新村——苏州站北广场公交枢纽 23:00、23:30、0:00、0:30、1:00、2:00、2:30、3:00、3:30、4:00、4:30","fare":"","headway":"","publish_date":"19/12/2019 10:17","parse_warning":"","stops":"苏州站北广场公交枢纽|平门|北寺塔|接驾桥|察院场观前街西|乐桥北|饮马桥|苏州图书馆|三元坊|工人文化宫|南门|人民桥南|团结桥北|南门二村|吴中区人民医院|东吴塔|吴中商城|吴中汽车站南|枫津路|枫津路石湖路南|公交一路新村","source_url":"https://m.suzhouhui.com/point/1654.html"},{"point_id":"1655","name":"苏州公交快线1号","kind":"線路資料","category":"快速公交","topic_listed":"Y","endpoints":"木渎公交换乘枢纽站-星塘公交中心","stop_count":"24","has_stops":"Y","stop_separator":"-","operating_hours":"木渎公交换乘枢纽站-星塘公交中心（首末班车06:00-21:00）、星塘公交中心-木渎公交换乘枢纽站（首末班车06:00-22:00）。","fare":"最多2元","headway":"高峰6分钟，平峰10分钟。","publish_date":"19/12/2019 11:03","parse_warning":"","stops":"星塘公交中心|园区青少年中心|园区行政中心|园区人力资源中心|西洲路|金姬墩|橄榄湾|石港路东|荣域花园|独墅湖大道通园路（下行无）|汽车南站东（下行无）|汽车南站广场（上行无）|赛格电子市场|香缇花园北|新区实小竹园路校区|名馨花园|明基医院|新区一中|新升新苑南|新区水厂|竹园路金枫路西|新华路|南浜|木渎公交换乘枢纽站（上行无）","source_url":"https://m.suzhouhui.com/point/1655.html"},{"point_id":"1656","name":"苏州公交快线2号","kind":"線路資料","category":"快速公交","topic_listed":"Y","endpoints":"苏州站北广场公交枢纽-独墅湖高教区首末站","stop_count":"21","has_stops":"Y","stop_separator":"-","operating_hours":"苏州站北广场公交枢纽-独墅湖高教区首末站（首末班车06：00-22：30）、独墅湖高教区首末站-苏州站北广场公交枢纽（首末班车06：00-21：30）。","fare":"","headway":"高峰6分钟，平峰10分钟。","publish_date":"19/12/2019 13:10","parse_warning":"","stops":"【2号线，4号线】|汽车北站|艺术中心北|国际博览中心【1号线】|国际博览中心东【1号线】|园区行政中心西【1号线】|旺墩路|西洲路|金姬墩|橄榄湾|石港路东|荣域花园|独墅湖图书馆（上行无）|中科大西（下行无）|中科大·苏大独墅湖校区|南大研究生院|西交大|翰林邻里中心|文荟广场西|科教人才市场（上行无）|独墅湖高教区首末站","source_url":"https://m.suzhouhui.com/point/1656.html"},{"point_id":"1657","name":"苏州公交快线3号","kind":"線路資料","category":"快速公交","topic_listed":"Y","endpoints":"苏州站南广场公交枢纽-太湖湿地公园","stop_count":"32","has_stops":"Y","stop_separator":"-","operating_hours":"苏州站南广场公交枢纽-太湖湿地公园（首末班车06：00-22：00）、太湖湿地公园-苏州站南广场公交枢纽（首末班车06：00-21：00）。","fare":"最高3元","headway":"高峰6分钟，平峰12分钟。","publish_date":"19/12/2019 13:32","parse_warning":"","stops":"苏州站南广场公交枢纽|山塘街半塘|观景新村|寒山桥东|马浜花园|马运河桥|苏州车管所|鹿山路广东路东|鹿山路珠江路西|鹿山路金枫路西|鹿山路湘江路西|国家环保产业园A区|太湖大道建林路西|阳山东|大阳山国家森林公园|石桥头|西庄|科技大厦|科普路龙山路东|苏州科技城管委会南|青山路龙山桥|中科院苏州医工所|东菱科技（软件学院）首末站|科灵路230省道东|协新村|东渚实验小学分校|西渚|舒家弄|新苏社区|望湖桥|绣品街|太湖湿地公园首末站","source_url":"https://m.suzhouhui.com/point/1657.html"},{"point_id":"1658","name":"苏州公交快线5号","kind":"線路資料","category":"快速公交","topic_listed":"Y","endpoints":"苏州站北广场公交枢纽-黄娄首末站西","stop_count":"26","has_stops":"Y","stop_separator":"-","operating_hours":"苏州站北广场公交枢纽-黄娄首末站西（首末班车05:10-20:30）、黄娄首末站西-苏州站北广场公交枢纽（首末班车05：20-20：00）。","fare":"","headway":"高峰6分钟，平峰15分钟。","publish_date":"19/12/2019 13:50","parse_warning":"","stops":"苏州站南广场公交枢纽|汽车北站|新城花园|星海生活广场|星海街南|城邦花园|李公堤南|邻瑞广场北|大地乐章东|荷韵新村|联丰广场|敦煌新村|金鸡湖大道金堰路|金家堰|板桥|凌港|西潭|长虹北路|五谷村|陶浜|重村|清江|甪直镇政府|晓市路|甪直人民医院|黄娄首末站西","source_url":"https://m.suzhouhui.com/point/1658.html"},{"point_id":"1659","name":"苏州公交快线6号","kind":"線路資料","category":"快速公交","topic_listed":"Y","endpoints":"苏州站北广场公交枢纽-丽湾国际","stop_count":"18","has_stops":"Y","stop_separator":"-","operating_hours":"苏州站北广场公交枢纽-丽湾国际（首末班车05:00-19:00）、丽湾国际-苏州站北广场公交枢纽（首末班车06：00-20：00）。","fare":"最高2元","headway":"高峰10分钟，平峰15分钟。","publish_date":"19/12/2019 14:01","parse_warning":"","stops":"苏州站北广场公交枢纽|汽车北站|东港新村|汽车南站②|迎春路宝带东路北|澹台湖大桥|适新科技|澄湖中路|尹西工业大厦|迎春华府|花港村|群光电子|高创电子|柳胥小街|中山北路江陵路北|九龙豪苑|天和小学|丽湾国际","source_url":"https://m.suzhouhui.com/point/1659.html"},{"point_id":"1660","name":"苏州公交快线7号","kind":"線路資料","category":"快速公交","topic_listed":"Y","endpoints":"京沪高铁苏州北站-凤凰城首末站","stop_count":"19","has_stops":"Y","stop_separator":"-","operating_hours":"京沪高铁苏州北站-凤凰城首末站（首末班车06:30-21:30）、凤凰城首末站-京沪高铁苏州北站（首末班车06：00-21：00）。","fare":"","headway":"高峰9分钟，平峰18分钟。","publish_date":"19/12/2019 14:13","parse_warning":"","stops":"京沪高铁苏州北站|大湾桥|锦江之星相城店|相城大道春申湖路南|相城区行政中心西|相城区行政中心南|曹庄|香堤澜湾北|星湖医院东|唯亭虹桥|星湖立交南|九龙医院|园区档案中心北|园区城管大厦|欧典花园|方洲小学南|儿童医院南|锦溪苑|凤凰城首末站","source_url":"https://m.suzhouhui.com/point/1660.html"},{"point_id":"1661","name":"苏州公交快线8号","kind":"線路資料","category":"快速公交","topic_listed":"Y","endpoints":"汽车北站-越溪首末站南","stop_count":"13","has_stops":"Y","stop_separator":"-","operating_hours":"汽车北站-越溪首末站南（首末班车05:50-22:30）、越溪首末站南-汽车北站（首末班车05：30-22：00）。","fare":"最高2元","headway":"高峰9分钟，平峰18分钟。","publish_date":"19/12/2019 14:31","parse_warning":"","stops":"汽车北站|苏州站南广场|虎丘立交桥东|新庄立交|三元新村|狮山桥东|体育中心|石湖莫舍|石湖华城|国际教育园南区|希文路东|文正学院|越溪首末站南","source_url":"https://m.suzhouhui.com/point/1661.html"},{"point_id":"1662","name":"苏州公交1001路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"景城邻里中心首末站-景城邻里中心首末站","stop_count":"23","has_stops":"Y","stop_separator":"-","operating_hours":"景城邻里中心首末站-景城邻里中心首末站（首末班车07:00-19:00）。","fare":"","headway":"高峰10分钟，平峰25分钟。","publish_date":"19/12/2019 14:43","parse_warning":"","stops":"景城邻里中心首末站|景城邻里中心|景城邻里中心东|翡翠国际社区|白塘公园|园区城管大厦|南施街旺墩路|东城郡|欧典花园|伊顿花园东|琼姬路南施街|琼姬路长乐街|巴黎印象|长乐街|如通苏湖|城际铁路|湖东邻里中心|湖东邻里中心西|旺墩路|园区行政中心西|景城学校|中央景城|景城邻里中心首末站","source_url":"https://m.suzhouhui.com/point/1662.html"},{"point_id":"1663","name":"苏州公交3001路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"东菱科技首末站-科技城医院南","stop_count":"20","has_stops":"Y","stop_separator":"-","operating_hours":"东菱科技首末站-科技城医院南（6:30、6:40、6:50、7:00、7:10、7:20、7:30、7:40、7:50、8:00、8:30、9:00、9:30、10:00、10:30、11:00、11:30、12:00、12:30、13:00、13:30、14:00、14:30、15:00、15:30、16:00、16:15、16:30、16:45、17:00、17:15、17:30、17:50、18:10、18:30） 科技城医院南-东菱科技首末站（6:55、7:05、7:15、7:25、7:35、7:45、7:55、8:05、8:15、8:25、8:45、9:05、9:25、9:45、10:05、10:25、10:55、11:25、11:55、12:25、12:55、13:25、13:55、14:25、14:55、15:15、15:35、15:55、16:15、16:35、16:45、16:55、17:05、17:15、17:25、17:35、17:55、18:15、18:35、18:55）。","fare":"","headway":"","publish_date":"19/12/2019 15:12","parse_warning":"","stops":"东菱科技首末站|科灵路230省道东|协新村|东渚农贸市场西|东渚龙景花园|龙景花园南区东|龙景花园二区南|龙景花园南区西|龙景花园六区|龙景花苑幼儿园|龙景花园四区|东渚实验小学东|龙景花园七区|西渚|东渚实验小学分校|东渚宾馆|新区三中|龙惠花苑东|彭山实验幼儿园|科技城医院南","source_url":"https://m.suzhouhui.com/point/1663.html"},{"point_id":"1664","name":"苏州公交3002路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"客运西站公交换乘枢纽-客运西站公交换乘枢纽","stop_count":"18","has_stops":"Y","stop_separator":"-","operating_hours":"客运西站公交换乘枢纽-客运西站公交换乘枢纽（首末班车06:30-19:00）行车间隔：高峰10分钟，平峰15分钟。","fare":"","headway":"","publish_date":"19/12/2019 15:40","parse_warning":"","stops":"客运西站公交换乘枢纽|客运西站北|御花园|馨泰花园西出口|明基医院西|富士胶片|新创工业廊|高等职业技术学校|新旅城花园|长园桥东|长园桥西|苏州大天平学院|木渎南行实验小学东|富士胶片|明基医院西|馨泰花园西出口|御花园|客运西站南","source_url":"https://m.suzhouhui.com/point/1664.html"},{"point_id":"1665","name":"苏州公交3003路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"科研路首末站-龙景花园首末站","stop_count":"21","has_stops":"Y","stop_separator":"-","operating_hours":"科研路首末站-龙景花园首末站（6:30、6:40、6:50、7:00、7:10、7:20、7:30、7:40、7:50、8:00、8:10、8:20、8:30、9:00、9:30、10:00、10:30、11:00、11:30、12:00、12:30、13:00、13:30、14:00、14:30、15:00、15:30、15:40、15:50、16:00、16:10、16:20、16:30、16:40、16:55、17:10、17:30、17:50、18:10、18:40） 龙景花园首末站-科研路首末站（7:00、7:15、7:30、7:40、7:50、8:00、8：15、8:30、8:45、9:00、9:15、9:30、9:50、10:10、10:30、10;50、11:10、11:30、12:00、12:30、13:00、13:30、14:00、14:30、15:00、15:30、15:50、16:10、16:30、16:45、17:00、17:15、17:30、17:40、17:50、18:00、18:15、18:30、18:50、19:10。）","fare":"","headway":"","publish_date":"19/12/2019 16:17","parse_warning":"","stops":"科研路首末站|高新区实验初中锦峰路校区西|科技城实验小学南|科霞路潇湘路西|科霞路天佑路东|天佑路科霞路南|科业路天佑路西|永新秀郡南|科技城实验幼儿园|龙山路青城山路南|水秀苑南|时尚水岸商业广场|武夷山路嘉陵江路东|彭山实验幼园|科技城医院南|下许桥|东渚宾馆|东渚|东渚农贸市场西|东渚龙景花园|龙景花园首末站","source_url":"https://m.suzhouhui.com/point/1665.html"},{"point_id":"1666","name":"苏州公交3005路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"客运西站公交换乘枢纽-客运西站","stop_count":"22","has_stops":"Y","stop_separator":"-","operating_hours":"客运西站公交换乘枢纽-客运西站（ 6:45、7：00、7:15、7:30、7:40、7:50、8:00、8:15、8:30、8:40、9:00、9:20、9:40、10:00、10:30、11:00、11:30、12:00、12:30、13:00、13:30、14:00、14:30、15:00、15:30、16:00、16:15、16:30、16:45、17:00、17:15、17:30、17:45、18:00、18:30、19:00。）","fare":"","headway":"","publish_date":"19/12/2019 16:59","parse_warning":"","stops":"客运西站公交换乘枢纽|市妇女儿童活动中心|金山路珠江路西|金山路金枫路东|金山路紫泾街东|金山路湘江路西|金山路支英街西|金山路师图街东|中峰街西|新世纪彩印|支英街何山路北|支英街上沿山路南|支英街华山路南|高景山公园东|湘江路华山路南|辉创电子|湘江路金庄街北|金山路紫泾街东|金山路金枫路东|金山路珠江路西|市妇女儿童活动中心|客运西站","source_url":"https://m.suzhouhui.com/point/1666.html"},{"point_id":"1667","name":"苏州公交3006路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"沪宁城铁新区站-浒关首末站","stop_count":"16","has_stops":"Y","stop_separator":"-","operating_hours":"沪宁城铁新区站-浒关首末站（首末班车06：45-19：00）、浒关首末站-沪宁城铁新区站（首末班车07:00-19:00）。","fare":"","headway":"高峰10分钟，平峰28分钟。","publish_date":"19/12/2019 17:21","parse_warning":"","stops":"沪宁城铁新区站|浒泾路永莲路西|新浒花园二区|新区永旺梦乐城|文昌实验中学(东)|惠昌路文运路北|风桅路苏浒路西|闻鼓路苏浒路西(北)|惠丰花园二区|文星路惠昌路西|文星路水城路东|桑园路兴贤桥北|桑园路北津桥路南|红叶花园一区|红叶花园二区|浒关首末站","source_url":"https://m.suzhouhui.com/point/1667.html"},{"point_id":"1668","name":"苏州公交游1路","kind":"線路資料","category":"旅游线路","topic_listed":"Y","endpoints":"","stop_count":"21","has_stops":"Y","stop_separator":"-","operating_hours":"虎丘首末站：05：15-21：40","fare":"1元（空调车加价1元，3/4/10/11月除外） IC卡和苏州市民卡电子卡扫码支付6折，支持支付宝、腾讯乘车码","headway":"高峰10分钟，平峰15分钟","publish_date":"19/12/2019 17:31","parse_warning":"","stops":"虎阜桥|虎阜花园西区北|平河路江星路西|大观名园|平川路江星路东|苏州平江医院|和合街|苏州站北广场|平门|北寺塔|接驾桥|察院场观前街西|察院场|儿童医院景德路院区|慈济|爱河桥|广济桥（石路）|留园|虎丘路新村（一号桥）|观景新村东|虎丘首末站","source_url":"https://m.suzhouhui.com/point/1668.html"},{"point_id":"1669","name":"苏州公交高峰1号","kind":"線路資料","category":"高峰线路","topic_listed":"Y","endpoints":"","stop_count":"14","has_stops":"Y","stop_separator":"-","operating_hours":"学府幼儿园-学府幼儿园（7:30、7:50、8:10、15:50、16:10、16:35（周六日、寒暑假及法定节假日停运）","fare":"","headway":"","publish_date":"19/12/2019 17:33","parse_warning":"","stops":"学府幼儿园|邮电技工学校|苏科大石湖校区南|铁师二桥|苏州技师学院东|致知桥|卫生学院石湖校区西|学府花苑|卫生学院石湖校区|湖畔佳苑|国际教育园北区|苏科大石湖校区南|邮电技工学校|学府幼儿园","source_url":"https://m.suzhouhui.com/point/1669.html"},{"point_id":"1670","name":"苏州公交游3路","kind":"線路資料","category":"旅游线路","topic_listed":"Y","endpoints":"","stop_count":"31","has_stops":"Y","stop_separator":"-","operating_hours":"开往苏州公交金山路保养场：06：00-21：45 开往苏州站南广场公交枢纽：05：30-20：45","fare":"1元（空调车加价1元，3/4/10/11月除外） IC卡和苏州市民卡电子卡扫码支付6折，支持支付宝、腾讯乘车码","headway":"高峰12分钟，平峰15分钟","publish_date":"19/12/2019 17:45","parse_warning":"","stops":"苏州站南广场公交枢纽|钱万里桥北|清塘新村北|半塘|玻纤路|仁安街|西园路东|苏州农学院|西园路中|闻钟苑|来凤桥|寒山寺南|苏科大江枫校区|何山花园|金狮大厦|锦华苑|百合花公寓|苏州乐园|御花园|玉山公园|糖果世界|新升新苑北|金色家园|怡养老年公寓|渔洋街金枫路东|金枫路金山路南|金山路紫泾街东|金山路湘江路西|金山路支英街西|金山路师团街东|苏州公交金山路保养场","source_url":"https://m.suzhouhui.com/point/1670.html"},{"point_id":"1671","name":"田沁鑫导演话剧《四世同堂》苏州站","kind":"非線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"0","has_stops":"N","stop_separator":"","operating_hours":"","fare":"","headway":"","publish_date":"19/12/2019 17:46","parse_warning":"","stops":"","source_url":"https://m.suzhouhui.com/point/1671.html"},{"point_id":"1672","name":"苏州公交游4路","kind":"線路資料","category":"旅游线路","topic_listed":"Y","endpoints":"","stop_count":"77","has_stops":"Y","stop_separator":"-","operating_hours":"火车站：05:00-21:10 灵岩山首末站：05:30-22:00 火车站：07:20-15:00 天平山：08:40-16:30","fare":"1-2元（空调车加价1元，3/4/10/11月除外） IC卡和苏州市民卡电子卡扫码支付6折，支持支付宝、腾讯乘车码","headway":"高峰10分钟，平峰15分钟","publish_date":"19/12/2019 17:57","parse_warning":"停靠站点段共 4 段，取其中 2 段有效站串（跳過標題／公告段）；完整原文見 stops_raw","stops":"苏州站北广场公交枢纽|平门|北寺塔|察院场观前街西|乐桥北|饮马桥|苏州图书馆|工人文化宫|南门|人民桥南|团结桥北|团结桥西|大龙港新村|盘溪新村南|盘溪新村|解放新村|友新新村|桐泾公园西|唐寅园|梅亭苑|横塘|滨河路南|晋源路滨河路西|晋源路科锐路东|晋源路青石路东|晋源路火炬路|马庄|中山东路长江路西|中山东路枫瑞路|中山东路珠江路东|金枫立交东|金枫立交西|木渎古镇|木渎人民医院|木渎严家花园（灵岩山）|灵岩山首末站（上行无）|苏州站北广场公交枢纽|平门|北寺塔|察院场观前街西|乐桥北|饮马桥|苏州图书馆|工人文化宫|南门|人民桥南|团结桥北|团结桥西|大龙港新村|盘溪新村南|盘溪新村|解放新村|友新新村|桐泾公园西|唐寅园|梅亭苑|横塘|滨河路南|晋源路滨河路西|晋源路科锐路东|晋源路青石路东|晋源路火炬路|马庄|中山东路长江路西|中山东路枫瑞路|中山东路珠江路东|金枫立交东|金枫立交西|木渎古镇|木渎人民医院|木渎严家花园|灵岩山东|徐山嘴|天邻风景|天平茶厂|木渎高级中学|天平山","source_url":"https://m.suzhouhui.com/point/1672.html"},{"point_id":"1673","name":"苏州公交高峰3号","kind":"線路資料","category":"高峰线路","topic_listed":"Y","endpoints":"","stop_count":"18","has_stops":"Y","stop_separator":"-","operating_hours":"开往南尹丰路塘东路南（06:30-9:00、15:30-18:30）","fare":"","headway":"高峰12分钟，平峰15分钟 开往郭巷街道（07:00-09:30、16:00-17:00） 高峰15分钟，平峰20分钟","publish_date":"20/12/2019 9:39","parse_warning":"","stops":"郭巷街道|尹中路东|尹中路郭新路南|尹中路尹山路北|尹中路东进路北|章后底|尹中桥|北尹丰路吴东路南|民丰路北|六丰路东|尹中南路六丰路南|尹中南路善浦路北|善浦路南尹丰路西|南尹丰路善浦路南|南尹丰路善兴路北|南尹丰路善富路南|南尹丰路518号|南尹丰路塘东路南","source_url":"https://m.suzhouhui.com/point/1673.html"},{"point_id":"1674","name":"苏州公交高峰5号","kind":"線路資料","category":"高峰线路","topic_listed":"Y","endpoints":"","stop_count":"23","has_stops":"Y","stop_separator":"-","operating_hours":"开往文昌路大同北路（06:45-17:35） 开往浒关（南庄）首末站（06:30-17:10） 高峰5号临时 浒关（南庄）首末站：7：15（华美花园南发车）、7：30、8：00、15：00、15：30、16：00、16：30、17：00（至华美花园南）","fare":"","headway":"","publish_date":"20/12/2019 9:56","parse_warning":"","stops":"浒关（南庄）首末站|浒墅人家|虎疁路北津路北|悦庭北区|悦庭南区|悦庭南区|文昌桥|文昌路鸿福路南|浒关（南庄）首末站|浒墅人家虎疁路北津路北|悦庭北区|悦庭南区|文昌花园北|上河花园（西侧）|华美花园（西侧）|华美花园南（西侧）|华美花园西（东侧）|文昌花园北|悦庭南区|悦庭北区|虎疁路北津路北|浒墅人家|浒关（南庄）首末站","source_url":"https://m.suzhouhui.com/point/1674.html"},{"point_id":"1675","name":"苏州公交游5路","kind":"線路資料","category":"旅游线路","topic_listed":"Y","endpoints":"","stop_count":"49","has_stops":"Y","stop_separator":"-","operating_hours":"06：00-22：15","fare":"1-2元（空调车加价1元，3/4/10/11月除外）IC卡和苏州市民卡电子卡扫码支付6折，支持支付宝、腾讯乘车码","headway":"高峰9分钟，平峰12分钟","publish_date":"20/12/2019 10:02","parse_warning":"","stops":"欧尚超市西|夏园新村|徐家浜|相门新村|现代大道西|东港新村2|向阳桥南|苏安新村|官渡里立交（华东电器城）|齐门北|汽车北站|苏州站北广场|北广场客运站|新天地家园|塔影河桥|钱万里桥南|钱万里桥北|清塘新村北|半塘|玻纤路|仁安街|西园东|金门路|虹桥路|彩香新村西|彩虹新村|附二医院（体育中心）|体育中心|五环桥|索山桥东|象牙新村|桐泾南路|桐馨桥北|胥江路|桐泾公园|友新新村|解放新村（姑苏区行政服务中心）|盘门|裕棠桥|人民桥东|南园桥西|觅渡桥西|里河新村|东振路西|金鸡湖大道西|葑门换乘站东|苏大东校区|夏园新村|欧尚超市东","source_url":"https://m.suzhouhui.com/point/1675.html"},{"point_id":"1676","name":"苏州公交高峰6号","kind":"線路資料","category":"高峰线路","topic_listed":"Y","endpoints":"","stop_count":"29","has_stops":"Y","stop_separator":"-","operating_hours":"开往南环桥(华东装饰城)（06:00-10:30、13:30-18：00） 开往越溪首末站（06:00-11:00、14:00:18:00）","fare":"","headway":"","publish_date":"20/12/2019 10:22","parse_warning":"","stops":"越溪首末站南|越来溪桥西|越溪中心小学|溪东新村二区|吴山街溪秀路西|溪秀路苏街南|苏街小石湖路|小石湖路苏街西|现代园墅|水岸清华|莫舍桥东|西浜|华村|石湖天韵社区|石湖景区东|宝带西路首末站北|锦沧名苑西|中医院|沧浪新城第二实小|吴中西路友新路西|沧浪医院|城西中学|水香一村|东苑路|月浜街|迎春路吴中东路|汽车南站|汽车南站东|9南环桥(华东装饰城)","source_url":"https://m.suzhouhui.com/point/1676.html"},{"point_id":"1677","name":"苏州公交高峰7号","kind":"線路資料","category":"高峰线路","topic_listed":"Y","endpoints":"","stop_count":"5","has_stops":"Y","stop_separator":"-","operating_hours":"开往安利化工公司（6:20、6:50、7:20、7:50、8:20、9:20、10:20、14:20、15:20、16:20、16:50、17:20、17:50、18:20） 开往浒关首末站（6:30、7:00、7:30、8:00、8:30、9:30、10:30、14:30、15:30、16:30、17:00、17:30、18:00、18:30）","fare":"","headway":"","publish_date":"20/12/2019 10:30","parse_warning":"","stops":"浒关首末站|苏钢社区|横锦村|宝化碳黑公司|安利化工公司","source_url":"https://m.suzhouhui.com/point/1677.html"},{"point_id":"1678","name":"苏州公交好行1号线","kind":"線路資料","category":"旅游线路","topic_listed":"Y","endpoints":"","stop_count":"8","has_stops":"Y","stop_separator":"-","operating_hours":"起点站：08:20-17:50 末点站：08:15-17:45","fare":"3.00/5.00(旺季)","headway":"30分钟","publish_date":"20/12/2019 10:40","parse_warning":"","stops":"拙政园换乘中心|狮子林站|苏州博物馆|汽车北站|火车站北广场站|旅游集散中心|虎丘换乘中心|虎丘婚纱城首末站","source_url":"https://m.suzhouhui.com/point/1678.html"},{"point_id":"1679","name":"苏州公交夜2路","kind":"線路資料","category":"夜间路线","topic_listed":"Y","endpoints":"","stop_count":"41","has_stops":"Y","stop_separator":"-","operating_hours":"开往独墅湖高教区首末站（21:20、21:50、22:20、22:50、23:20、23:50、0:20、0:50、1:20、2:10、3:00、4:00、4:30） 开往苏州站北广场公交枢纽（22:30、23:00、23:30、0:00、0:30、1:00、1:30、2:00、2:30、3:20、4:00、5:00、5:30）","fare":"最高2元","headway":"","publish_date":"20/12/2019 10:44","parse_warning":"","stops":"苏州站北广场公交枢纽|汽车北站|齐门|苏州博物馆（拙政园、狮子林）|市立医院东区东|醋坊桥观前街东|相门|苏大理想眼科医院|苏大北校区东|相门新村|现代大道西|东港二村|印象城北|新城花园|新城邻里中心|新加花园|新加花园（反向不停）|沁苑小区|凤鸣街南|艺术中心北|国际博览中心|国际博览中心东|圆融天幕街|圆融时代广场|摩天轮公园|星湖首末站北|西洲路|金姬墩|橄榄湾|大地乐章东|荷韵新村|联丰广场|敦煌新村|莲花新村六区东|莲花新村五区|中国人民大学苏州校区东|南大研究生院|西交大|翰林邻里中心|文汇广场西|独墅湖高教区首末站","source_url":"https://m.suzhouhui.com/point/1679.html"},{"point_id":"1680","name":"苏州公交夜3路","kind":"線路資料","category":"夜间路线","topic_listed":"Y","endpoints":"","stop_count":"34","has_stops":"Y","stop_separator":"-","operating_hours":"开往灵岩山首末站（21:20、21:50、22:20、22:50、23:20、23:50、0:20、0:50、1:20、2:10、3:00、4:00、4:30） 开往苏州站北广场公交枢纽（22:30、23:00、23:30、0:00、0:30、1:00、1:30、2:00、2:30、3:20、4:00、5:00、5:30）","fare":"最高3元","headway":"","publish_date":"20/12/2019 10:50","parse_warning":"","stops":"苏州站北广场公交枢纽|平门|北寺塔|接驾桥|察院场观前街西|乐桥北|饮马桥|市立医院本部|吉利桥|姑胥桥|三香公园|三香新村|三香广场|彩香新村（行政服务中心）|彩虹新村|附二医院（体育中心）|新城花园酒店|锦华苑|百合花公寓|苏州乐园|御花园|玉山公园|糖果世界|新升新苑北|新升新苑西出口|新区水厂|竹园路金枫路西|新华路|中华园大酒店|天平大酒店|木渎天虹|木渎|木渎人民医院|木渎严家花园（灵岩山）","source_url":"https://m.suzhouhui.com/point/1680.html"},{"point_id":"1681","name":"苏州公交好行2号线","kind":"線路資料","category":"旅游线路","topic_listed":"Y","endpoints":"","stop_count":"13","has_stops":"Y","stop_separator":"-","operating_hours":"拙政园换乘中心 10:00 11:00 12:00 13:00 14:00(末班车终点为枫桥景区)","fare":"按好行卡刷卡支付(单次票3元，市民卡6折优惠)。 苏州市民卡、漫游卡可刷卡乘坐“苏州好行”旅游巴士，1.8元/人次，不接受月票卡、学生卡、老年卡等优惠卡刷卡。","headway":"60分钟","publish_date":"20/12/2019 11:04","parse_warning":"","stops":"虎丘换乘中心|虎丘婚纱城首末站|寒山寺|枫桥景区|胥门|新市桥游船码头|盘门景区|第一丝厂换成中心|南门商业区|沧浪亭|怡园|玄妙观|拙政园换乘中心","source_url":"https://m.suzhouhui.com/point/1681.html"},{"point_id":"1682","name":"苏州公交好行5号线","kind":"線路資料","category":"旅游线路","topic_listed":"Y","endpoints":"","stop_count":"6","has_stops":"Y","stop_separator":"-","operating_hours":"起点站首末车时间:08:45-17:15 终点站首末车时间:08:00-16:30","fare":"3.00/5.00(旺季) 苏州市民卡、漫游卡可刷卡乘坐“苏州好行”旅游巴士，1.8元/人次，不接受月票卡、学生卡、老年卡等优惠卡刷卡。","headway":"25分钟","publish_date":"20/12/2019 11:20","parse_warning":"","stops":"拙政园换乘中心|狮子林|观前街东|双塔|网师园|汽车南站换乘中心","source_url":"https://m.suzhouhui.com/point/1682.html"},{"point_id":"1683","name":"苏州公交夜4路","kind":"線路資料","category":"夜间路线","topic_listed":"Y","endpoints":"","stop_count":"29","has_stops":"Y","stop_separator":"-","operating_hours":"开往京沪高铁苏州北站（21:15、21:45、22:20、22:45、23:35、00:00、0:30、0:50） 开往苏州站北广场公交枢纽（20:10、20:40、21:05、21:30、22:20、23:00、23:25、23:50）","fare":"最高2元","headway":"","publish_date":"20/12/2019 11:27","parse_warning":"","stops":"苏州站北广场公交枢纽|人民路城北东路南|万达广场|平门塘大桥南|繁花中心|御窑金砖博物馆|陆慕桥东|陆慕|宋泾桥北|宋泾桥南|元联润元集贸中心|采莲路南|香城花园一区西|古巷二村|陆慕实验小学|相城区行政中心南|澄阳路南|中兴桥|依云水岸|众泾社区|徐庄小区|华元路227省道西|天亚水景苑|澄阳路春申湖东路北|阳澄湖国际科创园|澄阳路康元路北|澄阳路富元路南|登云家园|京沪高铁苏州北站","source_url":"https://m.suzhouhui.com/point/1683.html"},{"point_id":"1684","name":"苏州公交夜5路","kind":"線路資料","category":"夜间路线","topic_listed":"Y","endpoints":"","stop_count":"25","has_stops":"Y","stop_separator":"-","operating_hours":"开往复兴桥（首末班车20:10-02:00） 开往苏州站北广场公交枢纽（首末班车20:10-02:40）","fare":"最高2元","headway":"高峰15分钟、平峰25分钟","publish_date":"20/12/2019 11:35","parse_warning":"","stops":"苏州站北广场公交枢纽|新天地家园|清塘新村|市立医院北区|山塘街|留园路|石路南|爱河桥|小日晖桥北|小日晖桥|胥门|新市桥游船码头|新市桥南|盘溪新村|水香六村|盘蠡路吴中西路南|盘蠡路宝带西路南|盘蠡路太湖西路北|吴中不动产中心|新家桥|嘉福桥|苏蠡花园|跃进桥|蠡墅|复兴桥","source_url":"https://m.suzhouhui.com/point/1684.html"},{"point_id":"1685","name":"苏州公交夜6路","kind":"線路資料","category":"夜间路线","topic_listed":"Y","endpoints":"","stop_count":"25","has_stops":"Y","stop_separator":"-","operating_hours":"开往吴中区职教中心（19:25、19:50、20:15、20:40、21:05、21:30、21:55、22:20、22:45） 开往迎春路公交首末站（20:00、20:25、20:50、21:15、21:40、22:05、22:30、22:55、23:20）","fare":"最高2元","headway":"","publish_date":"20/12/2019 11:41","parse_warning":"","stops":"宝带桥南|碧波中学|石湖星城|花园街|石湖东路|东吴南路广建路南|澄湖桥东|澄湖桥西|长蠡路澄湖西路南|长蠡路里昂路北|邵昂路吴中大道南|春晖桥北|枫扬桥|小石城|苏街小石湖路|苏街明溪路东|苏街明溪路西|吴中商务中心(区行政服务中心)东|吴中商务中心(区行政服务中心)|希文路东|文正学院|瑞颐养老社区|旺山工业园|龙翔路北|吴中区职教中心","source_url":"https://m.suzhouhui.com/point/1685.html"},{"point_id":"1686","name":"苏州假日专线1号线","kind":"線路資料","category":"旅游线路","topic_listed":"Y","endpoints":"","stop_count":"2","has_stops":"Y","stop_separator":"-","operating_hours":"“五一”劳动节,“十一”国庆节,景区专项活动期间 虎丘首末站 9:00-15:30 苏州博物馆（拙政园·狮子林） 9:25-15:55","fare":"1元（空调车加价1元，3/4/10/11月除外） IC卡6折优惠","headway":"高峰15分钟 平峰25分钟","publish_date":"20/12/2019 11:42","parse_warning":"","stops":"虎丘首末站|苏州博物馆（拙政园·狮子林）","source_url":"https://m.suzhouhui.com/point/1686.html"},{"point_id":"1687","name":"苏州假日专线2号线","kind":"線路資料","category":"旅游线路","topic_listed":"Y","endpoints":"","stop_count":"3","has_stops":"Y","stop_separator":"-","operating_hours":"国家法定节假日（春节除外） 3月中旬至4月上旬双休日 景区专项活动期间 天平山08:00-16:00 木渎公交换乘枢纽站08:10-16:10","fare":"全程票价(元):2.00","headway":"高峰10分钟平峰20分钟","publish_date":"20/12/2019 13:18","parse_warning":"","stops":"天平山|竹园路金山路西|木渎换乘枢纽","source_url":"https://m.suzhouhui.com/point/1687.html"},{"point_id":"1688","name":"苏州公交2路","kind":"線路資料","category":"常规公交","topic_listed":"Y","endpoints":"","stop_count":"54","has_stops":"Y","stop_separator":"-","operating_hours":"开往渎严家花园（首末站05:30-22:30） 开往津梁街首末站（首末站05:20-22:20）","fare":"","headway":"","publish_date":"20/12/2019 13:29","parse_warning":"","stops":"津梁街首末站|东湖林语|西交大苏州附中|园区二实小|东湖大郡二期|湖东邻里中心|会心街|圆融大厦|园区行政中心|九龙医院南|现代大道星湖街|国际博览中心东|国际博览中心|艺术中心北|凤鸣街南|沁苑小区|新加花园东|（反向不停）新加花园|新城邻里中心|新城花园|印象城北|东港二村|现代大道西|相门新村|苏大北校区|苏大理想眼科医院|相门|市一中|乐桥|养育巷|学士街|阊胥路|烽火路北|彩香新村北|彩香新村西|彩虹新村|附二医院|新城花园酒店|锦华苑|百合花公寓|苏州乐园|御花园|馨泰花园西出口|新区一中|新升新苑南|新区水厂|竹园路金枫路西|新华路|中华园大酒店|天平大酒店|木渎天虹|木渎|木渎人民医院|木渎严家花园（灵岩山）","source_url":"https://m.suzhouhui.com/point/1688.html"},{"point_id":"1689","name":"苏州假日专线3号线","kind":"線路資料","category":"旅游线路","topic_listed":"Y","endpoints":"","stop_count":"15","has_stops":"Y","stop_separator":"-","operating_hours":"开往梅亭苑：09:45-17:15 开往上方山森林动物世界：09:00-16:30","fare":"全程票价(元):2.00","headway":"高峰20分钟平峰25分钟","publish_date":"20/12/2019 13:43","parse_warning":"","stops":"上方山森林动物世界|铁路疗养院|上方山森林公园|卫生学院石湖校区南|卫生学院石湖校区|学府花园|前范村（中医院南）|宝带西路首末站北|教师新村|友联二村|友新路南环路南|友新新村|桐泾公园西|唐寅园|梅亭苑","source_url":"https://m.suzhouhui.com/point/1689.html"},{"point_id":"1690","name":"苏州公交3路","kind":"線路資料","category":"常规公交","topic_listed":"Y","endpoints":"","stop_count":"28","has_stops":"Y","stop_separator":"-","operating_hours":"开往吴中汽车站公交首末站（首末站05:30-21:00） 开往采莲换乘中心首末站（首末站05:40-21:00）","fare":"","headway":"高峰7分钟、平峰15分钟","publish_date":"20/12/2019 13:46","parse_warning":"","stops":"采莲换乘中心北|绿色时光花园|相城大道春申湖路南|相城区行政中心西|中翔家电小商品市场|苏州国际外语学校|上高路|苏安新村|向阳桥南|东港新村|现代大道西|相门新村|徐家浜|苏大东校区|葑门换乘站东|金鸡湖大道西|东振路西|杨枝塘东|南环桥|汽车南站|迎春路吴中东路|月浜街|东苑路|吴中区人民医院|宝带路|东吴塔|吴中商城|吴中汽车站","source_url":"https://m.suzhouhui.com/point/1690.html"},{"point_id":"1691","name":"苏州公交4路","kind":"線路資料","category":"常规公交","topic_listed":"Y","endpoints":"","stop_count":"46","has_stops":"Y","stop_separator":"-","operating_hours":"开往湖畔花园站（首末站06:00-21:15） 开往天平山站（首末站06:15-22:30）","fare":"","headway":"高峰10分钟、平峰18分钟","publish_date":"20/12/2019 14:20","parse_warning":"","stops":"天平山站|木渎高级中学站|天平茶厂站|竹园路灵天路东站|经二路站|竹园路金山路西站|新华路站|竹园路金枫路西站|新区水厂站|新升新苑南站|新区一中站|明基医院站|名馨花园站|新区实小竹园路校区|香缇华苑北|赛格电子市场站|索山桥东站|象牙新村站|桐泾南路站|桐馨桥北站|胥江路站|桐泾公园站|友新新村站|解放新村站|盘溪新村站|盘溪新村南站|大龙港新村站|团结桥西站|团结桥东站|南环新村站|汽车南站东|南环桥站|杨枝塘东站|东振路西站|金鸡湖大道西站|葑门换乘站东|苏大东校区|夏园新村|欧尚超市|苏茜路|中央公园站|师惠坊站|星海生活广场站|都市花园站|新城邻里中心站|湖畔花园首末站","source_url":"https://m.suzhouhui.com/point/1691.html"},{"point_id":"1692","name":"苏州公交5路","kind":"線路資料","category":"常规公交","topic_listed":"Y","endpoints":"","stop_count":"35","has_stops":"Y","stop_separator":"-","operating_hours":"开往复兴桥（首末站05:10-21:00） 开往嘉元花园（首末站06:05-22:00）","fare":"","headway":"高峰10分钟、平峰15分钟","publish_date":"20/12/2019 14:43","parse_warning":"","stops":"嘉元花园|相城区人民医院|元和小学|陆慕桥东|陆慕桥西|繁花中心|平门塘大桥南|万达广场|人民路城北东路南|人民路苏站路北|平门|北寺塔|接驾桥|察院场观前街西|乐桥北|饮马桥|苏州图书馆|工人文化宫|南门|人民桥南|团结桥北|南门二村|吴中区人民医院|宝带路|东吴塔|吴中商城|石湖东路|东吴南路广建路|澄湖路②|澄湖桥东|澄湖桥西|长桥中学|跃进桥|蠡墅|复兴桥","source_url":"https://m.suzhouhui.com/point/1692.html"},{"point_id":"1693","name":"苏州公交6路","kind":"線路資料","category":"常规公交","topic_listed":"Y","endpoints":"","stop_count":"48","has_stops":"Y","stop_separator":"-","operating_hours":"开往马涧小区（首末站06:00-21:00） 开往津梁街首末站（首末站06:00-21:00）","fare":"","headway":"高峰12分钟、平峰15分钟","publish_date":"20/12/2019 15:29","parse_warning":"","stops":"津梁街首末站|东湖林语|西交大苏州附中北|园区二实小北|东城郡南站|湖东邻里中心北站|湖东邻里中心西站|旺墩路站|园区人力资源中心站|园区行政中心站|九龙医院站|中央景城北站|海尚壹品北站|雷迪森广场站|玲珑邻里中心站|玲珑街北站|凤凰泾东站|凤凰泾西站|康普通讯|星港街北站|苏虹工业坊|星海街北站|百合街北站|章台桥站|官渎里立交桥东站|官渎里立交桥站|齐门北站|汽车北站西站|苏州站南广场站|钱万里桥北站|清塘新村北站|半塘站|虎丘立交桥东站|观景新村站|寒山桥东站|马浜花园站|高新国际汽车城站|枫桥民营科技园西站|车管所西站|鹿山路广东路东站|鹿山路广东路西站|鹿山路珠江路西|鹿山路金枫路西站|鹿山路湘江路东站|鹿山路湘江路西站|国家环保产业园A区站|朝红路鹿山路南|马涧小区","source_url":"https://m.suzhouhui.com/point/1693.html"},{"point_id":"1718","name":"苏州公交夜7路","kind":"線路資料","category":"夜间路线","topic_listed":"Y","endpoints":"","stop_count":"11","has_stops":"Y","stop_separator":"-","operating_hours":"开往北桥首末站：21:00、22:20、23:45 开往京沪高铁苏州北站：20:00、21:10、22:20","fare":"","headway":"","publish_date":"23/12/2019 10:44","parse_warning":"","stops":"京沪高铁苏州北站|澄阳路太东路南|骑河村|渭中路玉盘路西|渭星街|麒麟|凤凰泾|石桥|青斗浜|北桥|北桥首末站","source_url":"https://m.suzhouhui.com/point/1718.html"},{"point_id":"1720","name":"苏州公交夜8路","kind":"線路資料","category":"夜间路线","topic_listed":"Y","endpoints":"","stop_count":"19","has_stops":"Y","stop_separator":"-","operating_hours":"往望亭首末站：21:20、22:20、23:40 往采莲换乘中心首末站：20:05、21:10、22:20","fare":"","headway":"","publish_date":"23/12/2019 10:55","parse_warning":"","stops":"采莲换乘中心北|采莲换乘中心（商业街）|相城区人民医院|锦绣江南|水漾花城|水韵花都家园南|三角咀家园东|黄桥便民服务中心|东挺河路苏埭路东|永方路太阳路北|鹤龄堂|黄埭|春丰路|潘阳招待所|澳华毛纺|东桥镇|明珠广场|望亭中学|望亭","source_url":"https://m.suzhouhui.com/point/1720.html"},{"point_id":"1724","name":"苏州公交夜9路","kind":"線路資料","category":"夜间路线","topic_listed":"Y","endpoints":"","stop_count":"14","has_stops":"Y","stop_separator":"-","operating_hours":"开往京沪高铁苏州北站 20:00、21:20、22:30 开往沺泾停车场 21:00、22:20、23:45","fare":"","headway":"","publish_date":"23/12/2019 11:07","parse_warning":"","stops":"京沪高铁苏州北站|相城区福利中心|青漪花园|金澄天地|太平邻里中心|太平卫生院|盛泽村|戴溇村|湘太路凤阳路南|圣堂村|阳澄湖畔花苑二区|阳澄湖畔花苑一区|洋沟溇村|沺泾","source_url":"https://m.suzhouhui.com/point/1724.html"},{"point_id":"1729","name":"苏州公交夜10路","kind":"線路資料","category":"夜间路线","topic_listed":"Y","endpoints":"","stop_count":"23","has_stops":"Y","stop_separator":"-","operating_hours":"开往友新工业园：19:00、19:30、20:00、20:30 开往北官渡路溪山路东：19:30、20:00、20:30、21:00","fare":"","headway":"","publish_date":"23/12/2019 11:29","parse_warning":"","stops":"北官渡路溪山路东|溪水路吴中大道南|旺村桥|南官渡路西|溪水路|溪山路|官渡集宿公寓|吴中区社会福利中心|龙翔路北|旺山工业园|越溪首末站南|越来溪桥西|苏州瑞华医院|田上村|吴中开发区实验小学|越溪中学|龙翔路天鹅荡路北|天鹅荡路龙翔路东|天鹅荡路溪虹路西|天鹅荡路溪虹路东|越溪职业技术培训学院|电科院|友新工业园","source_url":"https://m.suzhouhui.com/point/1729.html"},{"point_id":"1730","name":"苏州公交高峰8号","kind":"線路資料","category":"高峰线路","topic_listed":"Y","endpoints":"","stop_count":"18","has_stops":"Y","stop_separator":"-","operating_hours":"开往沪宁城铁园区站：06:45、07:18、07:51、08:24、08:57、09:30、10:00、10:30、15:20、15:50、16:20、16:50、17:23、17:55、18:30、19:00 开往京沪高铁苏州北站：06:00、06:28、06:56、07:24、07:57、08:30、09:00、09:30、14:30、14:58、15:26、15:54、16:27、17:00、17:30、18:00","fare":"","headway":"","publish_date":"23/12/2019 11:40","parse_warning":"","stops":"京沪高铁苏州北站|大湾桥|登云家园|澄阳路康元路北|苏州二建|澄阳路春申湖东路北|相城区行政中心东|澄阳路南|曹庄|香堤澜湾北|阳澄湖大道圣爱路|阳澄湖大道扬贤路|跨阳路扬泰路南|临芳苑|高浜新村|古娄新村|古娄二村|沪宁城铁园区站","source_url":"https://m.suzhouhui.com/point/1730.html"},{"point_id":"1731","name":"苏州公交5001路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"","stop_count":"17","has_stops":"Y","stop_separator":"-","operating_hours":"开往招商小石城首末站：07:00-21:00 开往新家桥站：06:30-20:30","fare":"","headway":"高峰10分钟，平峰15分钟","publish_date":"23/12/2019 13:14","parse_warning":"","stops":"吴中不动产中心|新家桥|石湖路新蠡路东|新蠡路天韵苑|长丰街|先锋路长蠡路西|蠡墅花园|南厍港桥|长蠡路澄湖西路南|长蠡路里昂路北|邵昂路吴中大道南|春晖桥北|枫杨路邵昂路西|枫杨路槐香街西|梧桐街枫杨路南|小石城|招商小石城首末站","source_url":"https://m.suzhouhui.com/point/1731.html"},{"point_id":"1732","name":"苏州公交5002路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"","stop_count":"34","has_stops":"Y","stop_separator":"-","operating_hours":"开往吴中区人民医院：06:00-19:00","fare":"","headway":"高峰8分钟，平峰20分钟","publish_date":"23/12/2019 13:22","parse_warning":"","stops":"红庄首末站|兴吴路东湖路东|枫津路兴吴路北|枫津南路南港路|红庄北|澄湖路|港澳桂苑|大华酒店用品市场|适新科技|迎春南路石湖路北|澹台湖大桥|碧波实验小学|白云街南|碧波花园|东吴塔|吴中区人民医院|吴中区人民医院|宝带路|东吴塔|碧波花园|白云街南|碧波二村|碧波实验小学|公交一路新村首末站|迎春南路石湖路北|适新科技|大华酒店用品市场|港澳桂苑|澄湖路②|澄湖路|红庄北|枫津南路南港路|枫津路兴吴路北|兴吴路东湖路东","source_url":"https://m.suzhouhui.com/point/1732.html"},{"point_id":"1734","name":"苏州公交5003路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"","stop_count":"27","has_stops":"Y","stop_separator":"-","operating_hours":"开往盘蠡花园：06:00-19:00","fare":"","headway":"高峰10分钟，平峰28分钟","publish_date":"23/12/2019 13:27","parse_warning":"","stops":"复兴桥|南蠡墅街|西浜|华村|先锋路西|新蠡路天韵苑|石湖路友新路东|石湖景区东|新郭农贸市场|新郭社区|宝带西路首末站北|锦沧名苑西|中医院|沧浪新城第二实小|范成大路吴中西路南|锦沧名苑西|宝带西路首末站北|友联运河大桥|新郭社区|新郭农贸市场|石湖路友新路东|新蠡路天韵苑|先锋路西|华村|北蠡墅街|蠡墅|复兴桥","source_url":"https://m.suzhouhui.com/point/1734.html"},{"point_id":"1737","name":"苏州公交5005路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"","stop_count":"26","has_stops":"Y","stop_separator":"-","operating_hours":"开往横泾旧木市场：06:00-18:30","fare":"","headway":"高峰10分钟，平峰28分钟","publish_date":"23/12/2019 13:33","parse_warning":"","stops":"横泾旧木市场|赵家桥|横泾|横泾中学|横泾卫生院|横泾实验小学|中兴路苏旺路西|长远村马庄桥|横港桥|长兴桥|东北村桥|东北村高坑头南|横泾上林村|横泾上林村|东北村高坑头南|东北村桥|长兴桥|横港桥|长远村马庄桥|中兴路苏旺路西|横泾实验小学|横泾卫生院|横泾中学|横泾|赵家桥|横泾旧木市场","source_url":"https://m.suzhouhui.com/point/1737.html"},{"point_id":"1741","name":"苏州公交5006路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"","stop_count":"40","has_stops":"Y","stop_separator":"-","operating_hours":"开往横泾旧木市场：06:00-18:30","fare":"","headway":"高峰10分钟，平峰25分钟","publish_date":"23/12/2019 13:50","parse_warning":"","stops":"广慈医院|宝带实验小学北|夏莲路北|文卫新村|月浜街|吴中东路月浜街西|东苑桥|吴中区人民医院|宝带路|东吴塔|龙桥东|水香街南|长桥街道|龙西路南|新家桥东|典雅花园南|万佳花苑|四季晶华东|博雅苑四季晶华|友联运河大桥|石湖景区东|友联运河大桥|博雅苑四季晶华|四季晶华东|万佳花苑|典雅花园南|盘蠡路太湖西路北|盘蠡路宝带西路南|盘蠡新村东|葛庄河|水香街南|龙桥东|东吴塔|吴中区人民医院|吴中东路月浜街西|月浜街|文卫新村|夏莲路北|宝带实验小学北|广慈医院","source_url":"https://m.suzhouhui.com/point/1741.html"},{"point_id":"1742","name":"苏州公交5007路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"","stop_count":"30","has_stops":"Y","stop_separator":"-","operating_hours":"开往横泾旧木市场：06:00-18:30","fare":"","headway":"高峰10分钟，平峰20分钟","publish_date":"23/12/2019 14:35","parse_warning":"","stops":"广慈医院|文曲路东|宝带实验小学南|宝带实验小学西|嘉宝雅典苑|月浜街宝带路南|文曲路月浜街西|东吴塔|宝带西路水香街东|先奇广场|城西中学|沧浪医院|吴中西路友新路西|沧浪新城第二实小|鸿志桥|范成大路吴中西路南|沧浪新城第二实小|吴中西路友新路西|沧浪医院|城西中学|水香一村|先奇广场|宝带西路水香街东|文曲路月浜街西|月浜街宝带路南|嘉宝雅典苑|宝带实验小学西|宝带实验小学南|文曲路东|广慈医院","source_url":"https://m.suzhouhui.com/point/1742.html"},{"point_id":"1743","name":"苏州公交9001路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"","stop_count":"30","has_stops":"Y","stop_separator":"-","operating_hours":"开往体育中心首末站：07:00-20:00","fare":"","headway":"高峰5分钟，平峰10分钟","publish_date":"23/12/2019 14:52","parse_warning":"停靠站点段共 2 段，取其中 2 段有效站串（跳過標題／公告段）；完整原文見 stops_raw","stops":"体育中心|馨泓路|馨连桥|三元新村|何山大桥东|水运桥西|水云桥东|虹桥路|彩香新村北|彩香农贸市场|彩香一村三区|三香广场|彩香新村|彩虹新村|彩香桥|体育中心首末站|体育中心|附二医院（体育中心）|彩虹新村|彩香新村|彩香一村三区|彩香新村北|虹桥路|水运桥东|水运桥西|何山大桥东|三元新村|馨连桥|馨泓路|体育中心首末站","source_url":"https://m.suzhouhui.com/point/1743.html"},{"point_id":"1744","name":"苏州公交7路","kind":"線路資料","category":"常规公交","topic_listed":"Y","endpoints":"","stop_count":"35","has_stops":"Y","stop_separator":"-","operating_hours":"开往复兴桥（05:30-21:00） 开往嘉元花园（05:30-20:00）","fare":"","headway":"高峰8分钟、平峰10分钟","publish_date":"23/12/2019 14:53","parse_warning":"","stops":"嘉元花园|相城区人民医院|元和小学|陆慕|宋泾桥北|宋泾桥南|花南家园|万达广场|人民路城北东路南|姑苏区行政中心南|汽车北站西|苏州站南广场|钱万里桥南|市立医院北区|山塘街|留园路|广济桥(石路)|爱河桥|小日晖桥北|小日晖桥|胥门|新市桥游船码头|新市桥南|盘溪新村|水香六村|盘蠡路吴中西路南|盘蠡路宝带西路南|盘蠡路太湖西路北|吴中不动产中心|新家桥|嘉福桥|苏蠡花园|跃进桥|蠡墅|复兴桥","source_url":"https://m.suzhouhui.com/point/1744.html"},{"point_id":"1748","name":"苏州公交9002路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"","stop_count":"19","has_stops":"Y","stop_separator":"-","operating_hours":"开往新庄立交换乘枢纽站：06:30-19:30","fare":"","headway":"高峰10分钟，平峰15分钟","publish_date":"23/12/2019 16:42","parse_warning":"","stops":"新庄立交换乘枢纽站|新庄立交|新庄新村北|闻钟苑|下津桥|西园|西园东|金门路|虹桥路|开放大学|虹桥|馨泓花园西|何山大桥东|寒山寺南|寒山寺|闻钟苑|新庄新村北|新庄立交|新庄立交换乘枢纽站","source_url":"https://m.suzhouhui.com/point/1748.html"},{"point_id":"1750","name":"苏州公交9003路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"","stop_count":"23","has_stops":"Y","stop_separator":"-","operating_hours":"开往新庄立交换乘枢纽站：06:30-20:00","fare":"","headway":"高峰8分钟，平峰12分钟","publish_date":"23/12/2019 17:00","parse_warning":"","stops":"葑门首末站|葑门换乘站南|葑门|苏州饭店|网师园北|苏州日报社|平桥直街|乌鹊桥路北|乌鹊桥路|乌鹊桥路南|工人文化宫|三元坊|苏州图书馆|饮马桥|乐桥|市一中|双塔|苏大附一院十梓街院区西|网师园北|苏州饭店|葑门|葑门换乘站南|葑门首末站","source_url":"https://m.suzhouhui.com/point/1750.html"},{"point_id":"1751","name":"苏州公交9005路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"38","has_stops":"Y","stop_separator":"-","operating_hours":"东西线：06:30-20:00 支线：06:30-18:00","fare":"","headway":"东西线：高峰8分钟，平峰12分钟 支线：高峰15分钟，平峰25分钟","publish_date":"23/12/2019 17:13","parse_warning":"停靠站点段共 2 段，取其中 2 段有效站串（跳過標題／公告段）；完整原文見 stops_raw","stops":"解放西路换乘枢纽站|桐泾公园|胥江路|胥虹苑|胥江新村|新市桥西|盘门景区北|南园新村北|南门|人民桥南|市实验小学|端文路西|苏纶路北|裕棠桥|保兴里|盘门|解放新村（姑苏区行政服务中心）|友新新村|桐泾公园西|解放西路换乘枢纽站|解放西路换乘枢纽站|梅亭苑|福运公寓|鸿志桥|中医院|锦沧名苑西|宝带西路首末站北|新郭社区|沧浪中学|新郭社区|宝带西路首末站北|锦沧名苑西|中医院|沧浪新城第二实小|鸿志桥|福运公寓|梅亭苑|解放西路换乘枢纽站","source_url":"https://m.suzhouhui.com/point/1751.html"},{"point_id":"1753","name":"苏州公交9006路","kind":"線路資料","category":"社区巴士","topic_listed":"Y","endpoints":"","stop_count":"16","has_stops":"Y","stop_separator":"-","operating_hours":"06:30-20:00","fare":"","headway":"高峰8分钟，平峰12分钟","publish_date":"23/12/2019 17:21","parse_warning":"","stops":"苏州大学本部|苏大附一院十梓街院区|网师园|木杏新村|市红十字会东|乌鹊桥路南|乌鹊桥路|乌鹊桥路北|平桥直街|饮马桥|乐桥|市一中|双塔|苏大附一院十梓街院区西|苏大附一院十梓街院区|苏州大学本部站","source_url":"https://m.suzhouhui.com/point/1753.html"},{"point_id":"1754","name":"苏州公交9007路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"15","has_stops":"Y","stop_separator":"-","operating_hours":"06:30-20:00","fare":"","headway":"高峰8分钟，平峰12分钟","publish_date":"5/5/2022 15:22","parse_warning":"","stops":"新市桥游船码头|胥门|姑胥桥|吉庆街|学士街南|学士街北|儿童医院景德路院区|察院场）|乐桥北|养育巷|干将路|司前街|东大街|盘门景区北|新市桥游船码头","source_url":"https://m.suzhouhui.com/point/1754.html"},{"point_id":"1757","name":"苏州公交9008路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"17","has_stops":"Y","stop_separator":"-","operating_hours":"07:00-20:30","fare":"","headway":"高峰15分钟，平峰20分钟","publish_date":"24/12/2019 9:24","parse_warning":"","stops":"汽车北站首末站|汽车北站北|齐门北|官渡路立交桥（华东电器城）|苏安首末站|娄门北|日规路|永林新村|新湘苑|相门桥|相门后庄|葑门北|葑门|葑门换乘站|苏大东校区|夏园新村|欧尚超市","source_url":"https://m.suzhouhui.com/point/1757.html"},{"point_id":"1759","name":"苏州公交9009路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"16","has_stops":"Y","stop_separator":"-","operating_hours":"06:30-20:00","fare":"","headway":"高峰8分钟，平峰12分钟","publish_date":"24/12/2019 9:35","parse_warning":"","stops":"苏安首末站|向阳桥|娄门|北园新村北|北园路|齐门东|苏州博物馆（拙政园、狮子林）|市立医院东区|北寺塔|皮市街北|狮子林南|平江路|东园|北张家巷|向阳桥|苏安新村","source_url":"https://m.suzhouhui.com/point/1759.html"},{"point_id":"1761","name":"苏州公交9010路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"19","has_stops":"Y","stop_separator":"-","operating_hours":"06:30-20:00","fare":"","headway":"高峰8分钟，平峰12分钟","publish_date":"24/12/2019 9:41","parse_warning":"","stops":"南环桥（华东装饰城）|杨枝塘东|东振路西|金鸡湖大道西|葑门换乘站南|葑门|苏州饭店|网师园北|南苑宾馆|南林饭店|三元坊（十全街）|三元坊|工人文化宫|南门|人民桥南|团结桥东|南环新村|汽车南站|南环桥（华东装饰城）","source_url":"https://m.suzhouhui.com/point/1761.html"},{"point_id":"1764","name":"苏州公交9011路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"13","has_stops":"Y","stop_separator":"-","operating_hours":"06:30-20:00","fare":"","headway":"高峰8分钟，平峰12分钟","publish_date":"24/12/2019 10:05","parse_warning":"","stops":"盘门景区|西二路|人民桥|南门|工人文化宫南|市红十字会东|木杏新村|网师园|南园宾馆|南林饭店|三元坊（十全街）|书院巷|东大街","source_url":"https://m.suzhouhui.com/point/1764.html"},{"point_id":"1765","name":"苏州公交9013路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"24","has_stops":"Y","stop_separator":"-","operating_hours":"06:30-20:30 支线：06:30-18:00","fare":"","headway":"高峰10分钟，平峰28分钟 支线：高峰15分钟，平峰25分钟","publish_date":"24/12/2019 10:13","parse_warning":"停靠站点段共 2 段，取其中 2 段有效站串（跳過標題／公告段）；完整原文見 stops_raw","stops":"苏州站北广场西公交枢纽|和合街|平川路广济北路东|平川路人民路西|锦荷苑|锦荷苑北|天裕人家|江乾路平河路北|人民路城北东路南|万达广场|苏大附一院总院|苏大附一院总院西|平泷路广济路西|石曲桥|草桥中学|江星桥|大观名园|新天地家园|苏州站北广场西公交枢纽|教科院附校|旺宅路春分街东|万达广场|市民政局|教科院附校","source_url":"https://m.suzhouhui.com/point/1765.html"},{"point_id":"2929","name":"苏州公交9003路定制专线","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"7","has_stops":"Y","stop_separator":"、","operating_hours":"锦帆路北（东侧）：6:45—7:45；17:45—18:45（(班次间隔10-15分钟)）。","fare":"","headway":"","publish_date":"8/4/2020 9:24","parse_warning":"","stops":"锦帆路北（东侧）|市一中（南侧）|双塔（西侧）|苏大附一院十梓街院区西（西侧）|网师园西（西侧）|苏州图书馆（东侧）|锦帆路北（东侧）","source_url":"https://m.suzhouhui.com/point/2929.html"},{"point_id":"4145","name":"苏州市公共交通有限公司","kind":"非線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"0","has_stops":"N","stop_separator":"","operating_hours":"","fare":"","headway":"","publish_date":"26/5/2020 14:21","parse_warning":"","stops":"","source_url":"https://m.suzhouhui.com/point/4145.html"},{"point_id":"4146","name":"苏州市吴江公共交通有限公司","kind":"非線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"0","has_stops":"N","stop_separator":"","operating_hours":"","fare":"","headway":"","publish_date":"26/5/2020 14:24","parse_warning":"","stops":"","source_url":"https://m.suzhouhui.com/point/4146.html"},{"point_id":"4148","name":"苏州好行旅游发展有限公司","kind":"非線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"0","has_stops":"N","stop_separator":"","operating_hours":"","fare":"","headway":"","publish_date":"26/5/2020 14:37","parse_warning":"","stops":"","source_url":"https://m.suzhouhui.com/point/4148.html"},{"point_id":"4556","name":"苏州公交9801路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"15","has_stops":"Y","stop_separator":"、","operating_hours":"苏州站北广场公交枢纽：20：30-24：00，","fare":"","headway":"10-20分钟。","publish_date":"8/6/2020 9:40","parse_warning":"","stops":"苏州站北广场公交枢纽|光华桥西（南侧）|齐门（西侧）|苏州博物馆(拙政园、狮子林)（西侧）|市立医院东区东（西侧）|醋坊桥观前街东（西侧）|市一中（北侧）|乐桥（北侧）|乐桥北（东侧）|察院场观前街西（东侧）|接驾桥（东侧）|北寺塔（东侧）|平门（东侧）|平川路人民路西（北侧）|苏州站北广场公交枢纽","source_url":"https://m.suzhouhui.com/point/4556.html"},{"point_id":"4557","name":"苏州公交9802路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"19","has_stops":"Y","stop_separator":"、","operating_hours":"新庄立交换乘枢纽站：20：30-24：00，","fare":"","headway":"10-20分钟。","publish_date":"8/6/2020 9:44","parse_warning":"","stops":"新庄立交换乘枢纽站|新庄立交（西侧）|新庄新村北（西侧）|闻钟苑（西侧）|寒山寺（北侧）|寒山寺南（南侧）|三元二村（南侧）|水云桥西（南侧）|水云桥东（南侧）|朱家庄新村（南侧）|广济桥(石路)（东侧）|留园（北侧）|西园路东（北侧）|苏州农学院（北侧）|西园路中（北侧）|西园路西（北侧）|新庄新村北（东侧）|新庄立交（东侧）|新庄立交换乘枢纽站","source_url":"https://m.suzhouhui.com/point/4557.html"},{"point_id":"4558","name":"苏州公交9803路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"21","has_stops":"Y","stop_separator":"、","operating_hours":"轮船码头首末站：20：30-24：00，","fare":"","headway":"10-20分钟。","publish_date":"8/6/2020 9:46","parse_warning":"","stops":"轮船码头首末站|南门（东侧）|南园新村北（北侧）|盘门景区北（北侧）|新市桥游船码头（东侧）|胥门（东侧）|姑胥桥（南侧）|吉庆街（西侧）|学士街南（东侧）|学士街北（东侧）|儿童医院景德路院区（南侧）|察院场（南侧）|乐桥北（西侧）|养育巷（北侧）|干将路（西侧）|司前街（西侧）|东大街（西侧）|南园新村北（南侧）|南门（西侧）|人民桥（西侧）|轮船码头首末站","source_url":"https://m.suzhouhui.com/point/4558.html"},{"point_id":"4559","name":"苏州公交9804路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"14","has_stops":"Y","stop_separator":"、","operating_hours":"虎丘临时公交首末站（虎阜桥西）：20：30-24：00，","fare":"","headway":"10-20分钟。","publish_date":"8/6/2020 10:01","parse_warning":"","stops":"虎丘路（北侧）|观景新村东（西侧）|虎丘路新村(一号桥)（西侧）|留园（南侧）|广济桥（石路）（西侧）|爱河桥路（西侧）|石路老街坊（南侧）|爱河桥（东侧）|石路南（北侧）|广济桥（石路）（东侧）|留园（北侧）|虎丘路新村（一号桥）（东侧）|观景新村东（东侧）|虎丘路（南侧）","source_url":"https://m.suzhouhui.com/point/4559.html"},{"point_id":"57260","name":"苏州公交565路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"9","has_stops":"Y","stop_separator":"、","operating_hours":"江湾村停车场6:00-18:00","fare":"","headway":"定时班车。江湾村停车场:6:00、6:50、7:40、8:30、9:20、10:10、14:30、15:20、16:10、17:00、18:00。","publish_date":"29/9/2020 11:40","parse_warning":"","stops":"江湾村东湾|江湾村西湾|江田|胡家荡|江湾村|淞泽家园商业广场|淞泽家园四区|淞泽家园六区（北侧）|新平街润泽街（东侧）","source_url":"https://m.suzhouhui.com/point/57260.html"},{"point_id":"57261","name":"苏州公交假日5号","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"5","has_stops":"Y","stop_separator":"、","operating_hours":"科华路玉湖街：9:00-16:30 上方山森林动物世界：9:25-17:00","fare":"","headway":"定时班车。 科华路玉湖街：9:00、9:50、10:40、11:30、13:55、14:45、15:35、16:30。 上方山森林动物世界：9:25、10:15、11:05、13:30、14:20、15:10、16:00、17:00。","publish_date":"29/9/2020 11:45","parse_warning":"","stops":"上方山森林动物世界|铁路疗养院|上方山森林公园|卫生学院石湖校区南（东侧）|科华路玉湖街（南侧）","source_url":"https://m.suzhouhui.com/point/57261.html"},{"point_id":"57263","name":"苏州公交1005通学专线","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"5","has_stops":"Y","stop_separator":"、","operating_hours":"定时班车： 周一至周五早上半岛华府：6：50、7：30 周一、周二、周四、周五下午金鸡湖学校：15：35、16：10 周三下午金鸡湖学校：14：50、15：35。","fare":"","headway":"","publish_date":"29/9/2020 15:08","parse_warning":"","stops":"半岛华府|金鸡湖花园|金鸡湖壹号|康帝庄园|金鸡湖学校","source_url":"https://m.suzhouhui.com/point/57263.html"},{"point_id":"57264","name":"苏州公交1059路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"0","has_stops":"N","stop_separator":"","operating_hours":"港浪路06:00-19:00；亭谊街首末站06:30-19:30","fare":"","headway":"高峰10分钟平峰15-20分钟","publish_date":"29/9/2020 15:13","parse_warning":"","stops":"","source_url":"https://m.suzhouhui.com/point/57264.html"},{"point_id":"57265","name":"苏州公交1058路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"20","has_stops":"Y","stop_separator":"、","operating_hours":"沪宁城铁园区站6：30-10：0015：00-19：30。","fare":"","headway":"高峰8-10分钟、平峰15分钟。","publish_date":"29/9/2020 15:16","parse_warning":"","stops":"沪宁城铁园区站（西侧上客站）|沪宁城铁园区站广场|珠泾路跨春路|珠泾路葑亭大道南（西侧）|珠泾路（南侧）|上娄路|娄东路|方湾街|启迪时尚科技城|启迪众创工社|唯新路9号|唯新路展业路西|唯亭民营工业园（南侧）|苏净集团（南侧）|维纳阳光南区（东侧）|娄阳路科能路西（北侧）|娄阳路科智路东（北侧）|娄阳路科智路西（北侧）|娄阳路展业路东（北侧）|展业路唯新路北（西侧）","source_url":"https://m.suzhouhui.com/point/57265.html"},{"point_id":"57266","name":"苏州公交900路支线","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"5","has_stops":"Y","stop_separator":"、","operating_hours":"金秋家园（东侧）首末班时间：7:00-11:00、13:00-19:00；","fare":"","headway":"30分钟。请广大乘客予以注意。","publish_date":"29/9/2020 15:19","parse_warning":"","stops":"金秋家园（东侧）|文卫新村|迎春路宝带东路北|嘉宝花园|广慈医院","source_url":"https://m.suzhouhui.com/point/57266.html"},{"point_id":"57267","name":"苏州公交582路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"21","has_stops":"Y","stop_separator":"、","operating_hours":"丽波湾首末站：6:00-18:00孙武路公交停车场：6:30-18:30","fare":"","headway":"定时班车 发车时间(仅供参考)： 丽波湾首末站：06:00 06:30 07:00 07:20 07:50 08:20 08:40 09:10 09:40 10:10 10:50 11:30 12:10 12:50 13:30 14:10 14:40 15:10 15:40 16:10 16:30 17:00 17:30 18:00 孙武路公交停车场：06:30 07:10 07:40 08:00 08:30 09:00 09:20 09:50 10:20 10:50 11:30 12:10 12:50 13:30 14:10 14:50 15:20 15:50 16:20 16:50 17:10 17:40 18:10 18:30","publish_date":"29/9/2020 15:22","parse_warning":"","stops":"丽波湾首末站|黄渠村|吴中旅游职业学校|蒋敦|香山花园|香山花园西|香山街道社区服务中心|香山花园南|香山实验小学|伍相花园|太湖纯水岸花园|水桥|汇景花园|南海路梅舍路东|南海路渔帆路西|太湖游客中心西|太湖游客中心/太湖游客中心东门|太湖游客中心东|还带寺|香榭|孙武路公交停车场","source_url":"https://m.suzhouhui.com/point/57267.html"},{"point_id":"57268","name":"苏州高峰10号公交","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"12","has_stops":"Y","stop_separator":"、","operating_hours":"滨江苑6:00-10:45、15:15-18:10，钟南街首末站7:00-9:55、14:30-19：00；","fare":"","headway":"定时定班 滨江苑：6：00、6：24、6：46、7：06、7：26、7：46、8：06、8：26、8：46、9：06、9：26、9：46、10：06、10：26、10：45、15：15、15：35、15：55、16：15、16：35、16：55、17：15、17：34、17：52、18：10； 钟南街首末站：7：00、7：20、7：40、7：58、8：16、8：36、8：56、9：16、9：36、9：55、14：30、14：48、15：06、15：26、15：46、16：06、16：26、16：44、17：04、17：24、17：44、18：04、18：22、18：40、19：00。","publish_date":"29/9/2020 15:25","parse_warning":"","stops":"钟南街首末站南|新加坡国际学校北|钟园路凤里街（北侧）|凤里街钟园路（西侧）|凤里街中新大道东（东侧）|中新大道东凤里街（南侧）|青丘街港田路北|胜浦街道|金苑新村|兴浦路中|胜浦实验小学|滨江苑","source_url":"https://m.suzhouhui.com/point/57268.html"},{"point_id":"57307","name":"苏州公交83路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"15","has_stops":"Y","stop_separator":"、","operating_hours":"","fare":"","headway":"","publish_date":"17/10/2020 14:12","parse_warning":"停靠站点段共 8 段，取其中 1 段有效站串（跳過標題／公告段）；完整原文見 stops_raw","stops":"京沪高铁苏州北站|相融路|青龙港路|相城大道|凤北公路|寺泾路|南张路|凤北荡路|荡北路（无锡）|新梁路（无锡）|鹅湖南路（无锡）|新杨路（无锡）|蘅芳路（无锡）|尚义路（无锡）|景园路停车场（无锡）","source_url":"https://m.suzhouhui.com/point/57307.html"},{"point_id":"58667","name":"苏州公交695路支线","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"25","has_stops":"Y","stop_separator":"、","operating_hours":"金庭换乘枢纽站9:00-16:10,禹王庙9:50-17:00，发班间隔：定时班车。金庭换乘枢纽站：9:00、10:50、12:40、14:25、16:10，禹王庙：9:50、11:40、13:30、15:15、17:00。","fare":"","headway":"","publish_date":"5/12/2020 10:14","parse_warning":"","stops":"金庭换乘枢纽站|金庭中心小学|金庭镇政府（北侧）|东河|群立桥|金庭人民医院|古樟园|徐家场|梅园|包山寺|林屋洞|石公小学|秉场|仇巷|秉汇南|东蔡南|小太湖桥|圻村南|岭西南|塔头凤凰山|绮里|峧上|慈里大桥|文昌阁|禹王庙","source_url":"https://m.suzhouhui.com/point/58667.html"},{"point_id":"58941","name":"苏州公交36路高峰支线","kind":"線路資料","category":"高峰线路","topic_listed":"Y","endpoints":"","stop_count":"8","has_stops":"Y","stop_separator":"、","operating_hours":"青花路首末站发车时间：6:30-10:00，14:30-18:00；","fare":"","headway":"20-30分钟。","publish_date":"26/12/2020 14:20","parse_warning":"","stops":"青花路首末站|永安路青花路西（西侧）|永安路安杨路东（西侧）|永安路永莲路东（西侧）|金榈湾东（南侧）|浒杨路安杨路西（东侧）|浒杨路青莲路西（东侧）|浒杨路青花路西（东侧）","source_url":"https://m.suzhouhui.com/point/58941.html"},{"point_id":"59205","name":"苏州公交786路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"0","has_stops":"N","stop_separator":"","operating_hours":"6:00-18:00，发车间隔25-45分钟，票价2元，享受普通公交卡、特种公交卡等刷卡优惠。 这条线路沿途停靠的盛泽站点有：盛泽公交枢纽、舜湖小学、财富中心、西二环路市场路南、星月翡翠半岛、郎中泵、新东小区、盛泽敬老院、盛虹化纤、新东大桥、坝里村、坝里新区； 沿途停靠的嘉兴站点有：麻菇桥、桃园村、康和桥、杨秀浜、西浜桥、吴家浜、火烧浜、金星桥、虹桥路新洛路、虹桥新村、新塍医院、兴园路强盛路、兴园路兴昌路、枫桥村、嘉铜公路火炬路、东升西路新义路、东升西路加创路、东升西路秀园路、科技京城、秀湖公交枢纽站。","fare":"","headway":"","publish_date":"20/1/2021 10:07","parse_warning":"","stops":"","source_url":"https://m.suzhouhui.com/point/59205.html"},{"point_id":"61983","name":"苏州公交9028路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"21","has_stops":"Y","stop_separator":"、","operating_hours":"06:00-19:30","fare":"1元","headway":"高峰10分钟/趟 平峰15分钟/趟","publish_date":"5/5/2022 15:39","parse_warning":"停靠站点段共 4 段，取其中 2 段有效站串（跳過標題／公告段）；完整原文見 stops_raw","stops":"福运公寓|鸿志桥|中医院|锦沧名苑西|宝带西路首末站北|博雅苑四季晶华|立达中学|沧浪医院|友联二村|福星小区东|福星小区东|友联二村|沧浪医院|立达中学|博雅苑四季晶华|宝带西路首末站北|锦沧名苑西|中医院|沧浪新城第二实小|鸿志桥|福运公寓","source_url":"https://m.suzhouhui.com/point/61983.html"},{"point_id":"61984","name":"苏州公交873路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"24","has_stops":"Y","stop_separator":"、","operating_hours":"宅郎村 06:00-18:00(定时班车)|京沪高铁苏州北站 07:00-19:00(定时班车)","fare":"2元【IC卡6折，支持支付宝、腾讯乘车码】","headway":"宅郎村：06:00 06:45 07:55 08:55 09:55 10:55 12:00 13:05 14:05 15:00 16:00 17:00 18:00 京沪高铁苏州北站：07:00 07:55 08:55 09:55 11:05 12:10 13:05 14:00 15:00 16:00 17:00 18:00 19:00","publish_date":"6/5/2022 10:40","parse_warning":"停靠站点段共 2 段，取其中 1 段有效站串（跳過標題／公告段）；完整原文見 stops_raw","stops":"宅郎村|渭塘农业示范园|屯里|瓦华村|网船头|钻石路凤阳路南|凤南路|爱格豪路东|钻石路爱格豪路南|钻石小区|渭塘首末站北|渭塘首末站西|渭塘首末站南|珍珠湖小学|相城区第三人民医院|翡翠家园东区|骑河村|陈家庄东|木桥头|拾联|骑河|相融路敏秀路北|富翔路|京沪高铁苏州北站","source_url":"https://m.suzhouhui.com/point/61984.html"},{"point_id":"61985","name":"苏州公交866路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"40","has_stops":"Y","stop_separator":"、","operating_hours":"京沪高铁苏州北站 06:30-20:40|沺泾 05:15-19:20","fare":"2元【IC卡6折，支持支付宝、腾讯乘车码】","headway":"高峰20分钟 平峰28分钟","publish_date":"6/5/2022 11:02","parse_warning":"停靠站点段共 2 段，取其中 1 段有效站串（跳過標題／公告段）；完整原文見 stops_raw","stops":"沺泾|严家港|沺泾周家浜|皇罗禅寺|洋沟溇村|阳澄湖小学|阳澄湖畔花苑一区|阳澄湖畔花苑二区|阳澄湖畔花苑首末站|河底村|圣堂村|大闸蟹交易市场|阳澄湖医院|湘太路凤阳路南|阳澄湖镇为民服务中心|戴溇村|白渡村|落山上|莲港桥|盛泽村|塘河桥|塘河桥南|黎明村北连头|太平老街|太平邻里中心|金澄花园一区|金澄花园二区|金澄天地|青漪花园|洞字花苑|阳光景庭|相城区福利中心|俞家门|陈家角|梅古浜|北场|太平王家浜|塘渡湖|王家圈|京沪高铁苏州北站","source_url":"https://m.suzhouhui.com/point/61985.html"},{"point_id":"61986","name":"苏州公交851路","kind":"線路資料","category":"專題資料（未分類）","topic_listed":"N","endpoints":"","stop_count":"97","has_stops":"Y","stop_separator":"、","operating_hours":"望亭首末站 05:30-20:30|润南巷北 05:30-20:30","fare":"参考票价：2-3元【IC卡6折，支持支付宝、腾讯乘车码】","headway":"高峰13分钟 平峰20分钟","publish_date":"6/5/2022 11:24","parse_warning":"停靠站点段共 4 段，取其中 2 段有效站串（跳過標題／公告段）；完整原文見 stops_raw","stops":"望亭首末站|望亭|舒馨花苑|望亭中学|御亭公园|明珠广场|御亭花苑南|鹤溪大桥|华兴村|钱埂|东桥卫生服务中心(东桥医院)|东桥中心小学|望东路长康路|高江|春秋路西|春秋路潘阳路西|冯梦龙大道春秋路|扬子江彩钢板|潘阳招待所|春丰路康阳路东|埭中桥|黄埭商城花苑|黄埭|鹤龄堂|苏鑫集团|长泾|江南高纤|兴华纺织|永方路太阳路北|永方路太阳路南|鑫宇企业|方浜|旺更|荷馨苑北|兴旺路永方路东|兴旺路广济北路西|姚祥村|安元路文灵路|玉成实验小学南|安元桥西|元和集贸中心|安元佳苑|元和之春东|采莲换乘中心|嘉元花园|采莲路纪元路南|采莲路古元路北|采莲路润元路北|润南巷北|润南巷北|采莲路润元路北|采莲路古元路北|采莲路纪元路南|嘉元花园|采莲换乘中心|元和之春东|安元佳苑|元和集贸中心|安元桥西|玉成实验小学南|安元路文灵路|姚祥村|兴旺路广济北路西|兴旺路永方路东|荷馨苑北|旺更|方浜|鑫宇企业|永方路太阳路南|永方路太阳路北|兴华纺织|长泾|江南高纤|苏鑫集团|鹤龄堂|黄埭|黄埭商城花苑|埭中桥|春丰路康阳路东|潘阳招待所|扬子江彩钢板|住电装|春秋路潘阳路西|春秋路西|高江|望东路长康路|东桥中心小学|东桥卫生服务中心(东桥医院)|钱埂|华兴村|鹤溪大桥|御亭花苑南|明珠广场|御亭公园|望亭中学|舒馨花苑|望亭","source_url":"https://m.suzhouhui.com/point/61986.html"}];
+var records=[];
+var editIndex=null;
+var view="route";
+var page=1;
+var PAGE_SIZE=25;
+var currentRows=[];
+var SCRIPT_MAP=Object.create(null);
+("萬万 與与 專专 業业 東东 兩两 嚴严 個个 為为 麗丽 舉举 義义 樂乐 鄉乡 書书 亂乱 爭争 於于 雲云 亞亚 產产 親亲 億亿 從从 們们 價价 眾众 優优 會会 傳传 傷伤 體体 餘余 黨党 關关 興兴 內内 寫写 軍军 農农 淨净 減减 涼凉 準准 別别 創创 劃划 劇剧 勸劝 辦办 動动 區区 醫医 華华 協协 單单 衛卫 廠厂 歷历 壓压 參参 雙双 發发 變变 葉叶 號号 圍围 園园 國国 團团 場场 壞坏 堅坚 聲声 處处 備备 複复 頭头 奪夺 婦妇 媽妈 學学 寧宁 寶宝 實实 將将 尋寻 對对 層层 歲岁 師师 帶带 幫帮 應应 廢废 廣广 彈弹 強强 歸归 當当 錄录 後后 徑径 復复 懷怀 態态 慘惨 慶庆 愛爱 戰战 戲戏 戶户 擴扩 掃扫 揚扬 擇择 據据 擁拥 擔担 攝摄 數数 斷断 無无 時时 曉晓 條条 來来 極极 橋桥 機机 檢检 樓楼 標标 樹树 樣样 權权 歡欢 歐欧 殘残 氣气 漢汉 灣湾 滿满 潔洁 濃浓 濟济 漸渐 澤泽 點点 煙烟 燒烧 燈灯 營营 環环 現现 畫画 異异 療疗 盤盘 盡尽 監监 著着 確确 禮礼 種种 稱称 穩稳 窮穷 節节 範范 簡简 糧粮 糾纠 紀纪 約约 紅红 級级 納纳 紙纸 線线 練练 組组 細细 終终 結结 經经 絕绝 綠绿 網网 維维 總总 績绩 織织 繪绘 續续 緩缓 編编 縣县 縱纵 罰罚 羅罗 聯联 聽听 腦脑 腳脚 腸肠 臉脸 臺台 舊旧 艱艰 藝艺 藥药 蘇苏 藍蓝 虛虚 蟲虫 術术 裝装 見见 規规 視视 覺觉 觀观 計计 記记 講讲 讀读 評评 詞词 詩诗 該该 語语 說说 請请 課课 調调 識识 貝贝 負负 財财 貨货 責责 貴贵 資资 賓宾 賞赏 質质 賬账 賴赖 賽赛 趕赶 趙赵 車车 軟软 轉转 輪轮 輸输 邊边 達达 選选 還还 這这 進进 遠远 連连 適适 鄰邻 鄭郑 針针 鈴铃 銅铜 銷销 鋼钢 錢钱 錯错 鍵键 鎮镇 鐵铁 長长 門门 開开 間间 閱阅 隊队 陽阳 階阶 際际 陸陆 隨随 難难 雖虽 雜杂 離离 電电 靈灵 靜静 順顺 預预 領领 題题 類类 風风 飛飞 飯饭 飲饮 館馆 馬马 駕驾 駛驶 驗验 騎骑 鬆松 魚鱼 鳥鸟 黃黄 龍龙 樞枢 紐纽")
+  .split(/\s+/).forEach(function(pair){if(pair)SCRIPT_MAP[pair.charAt(0)]=pair.charAt(1);});
+Object.assign(SCRIPT_MAP,{"蘇":"苏","臺":"台","裏":"里","裡":"里","綫":"线","車":"车","蘭":"兰","園":"园","灣":"湾","線":"线","專":"专","門":"门","點":"点","號":"号","龍":"龙","觀":"观","樂":"乐","類":"类"});
+function esc(value){return String(value==null?"":value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function searchForm(value){return String(value==null?"":value).replace(/[\u3400-\u9fff]/g,function(character){return SCRIPT_MAP[character]||character;}).toLowerCase();}
+function safeSourceUrl(value){return /^https?:\/\/[^\s"'<>]+$/i.test(String(value||""))?String(value):"";}
+function normalize(record){
+  var result={};
+  FIELDS.forEach(function(field){var value=record&&record[field];result[field]=value==null?"":String(value);});
+  return result;
+}
+function saveRecords(next){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
+}
+function loadRecords(){
+  try{
+    var saved=localStorage.getItem(STORAGE_KEY);
+    records=saved?JSON.parse(saved).map(normalize):DEFAULT_RECORDS.map(normalize);
+    if(!Array.isArray(records)) throw new Error("保存資料格式無效");
+    document.getElementById("status").textContent=saved?"已載入此瀏覽器保存的資料。":"新增、編輯及刪除會保存在此瀏覽器中。";
+  }catch(error){
+    console.error("[data] load failed",error);
+    records=DEFAULT_RECORDS.map(normalize);
+    document.getElementById("status").textContent="無法讀取本地保存資料，現正顯示原始資料。";
+  }
+}
+function renderFilters(){
+  var kind=document.getElementById("kindFilter"), category=document.getElementById("categoryFilter");
+  var oldKind=kind.value,oldCategory=category.value;
+  var kinds=[],categories=[];
+  records.forEach(function(record){if(record.kind&&kinds.indexOf(record.kind)<0)kinds.push(record.kind);if(record.category&&categories.indexOf(record.category)<0)categories.push(record.category);});
+  kinds.sort();categories.sort();
+  kind.innerHTML='<option value="">全部资料类型</option>'+kinds.map(function(value){return '<option value="'+esc(value)+'">'+esc(value)+'</option>';}).join("");
+  category.innerHTML='<option value="">全部线路类别</option>'+categories.map(function(value){return '<option value="'+esc(value)+'">'+esc(value)+'</option>';}).join("");
+  kind.value=oldKind;category.value=oldCategory;
+}
+function parseStops(record){return String(record.stops||"").split("|").map(function(stop){return stop.trim();}).filter(function(stop){return stop&&stop!=="/"&&stop!=="-";});}
+function highlight(value,query){
+  var text=String(value==null?"":value),needle=searchForm(query);
+  if(!needle)return esc(text);
+  var normalized=searchForm(text),at=normalized.indexOf(needle);
+  if(at<0)return esc(text);
+  return esc(text.slice(0,at))+"<mark>"+esc(text.slice(at,at+needle.length))+"</mark>"+esc(text.slice(at+needle.length));
+}
+function updateStats(){
+  var stations=Object.create(null),occurrences=0;
+  records.forEach(function(record){parseStops(record).forEach(function(stop){stations[searchForm(stop)]=true;occurrences++;});});
+  document.getElementById("statRoutes").textContent=records.length.toLocaleString();
+  document.getElementById("statLines").textContent=records.filter(function(record){return record.kind==="線路資料";}).length.toLocaleString();
+  document.getElementById("statStations").textContent=Object.keys(stations).length.toLocaleString();
+  document.getElementById("statHits").textContent=occurrences.toLocaleString();
+}
+function getRows(query,kind,category){
+  return records.map(function(record,index){return {record:record,index:index,stops:parseStops(record)};}).filter(function(item){
+    var record=item.record;
+    if(kind&&record.kind!==kind)return false;
+    if(category&&record.category!==category)return false;
+    if(query&&document.getElementById("exactStop").checked&&!item.stops.some(function(stop){return searchForm(stop)===query;}))return false;
+    return !query||FIELDS.some(function(field){return searchForm(record[field]).indexOf(query)>=0;});
+  });
+}
+function buildStationRows(query,kind,category){
+  var map=Object.create(null);
+  getRows("",kind,category).forEach(function(item){
+    if(item.record.kind!=="線路資料")return;
+    item.stops.forEach(function(stop){
+      var key=searchForm(stop);
+      if(!key)return;
+      if(!map[key])map[key]={station:stop,routes:[]};
+      map[key].routes.push(item.record);
+    });
+  });
+  return Object.keys(map).map(function(key){return map[key];}).filter(function(item){
+    return !query|| (document.getElementById("exactStop").checked?searchForm(item.station)===query:searchForm(item.station).indexOf(query)>=0);
+  }).sort(function(a,b){return a.station.localeCompare(b.station,"zh-CN");});
+}
+function renderRoute(visible,query){
+  var body=document.getElementById("rows");
+  var start=(page-1)*PAGE_SIZE;
+  if(!visible.length){body.innerHTML="";document.getElementById("emptyRoute").hidden=false;return;}
+  document.getElementById("emptyRoute").hidden=true;
+  body.innerHTML=visible.slice(start,start+PAGE_SIZE).map(function(item){
+    var r=item.record,stops=item.stops;
+    var fare=[r.fare,r.headway].filter(Boolean).map(esc).join(" · ")||"—";
+    var detail='<details><summary>'+ (stops.length?"查看 "+stops.length+" 个站点":"线路详情")+'</summary><div class="stops">';
+    detail+='<p><b>运营时间：</b>'+esc(r.operating_hours||"未提供")+'</p>';
+    if(r.parse_warning)detail+='<p><b>资料提示：</b>'+esc(r.parse_warning)+'</p>';
+    detail+='<p><b>站点：</b>'+stops.map(function(stop){return highlight(stop,query);}).join("、")+'</p>';
+    var sourceUrl=safeSourceUrl(r.source_url);
+    if(sourceUrl)detail+='<p><a href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">查看来源</a></p>';
+    detail+='</div></details>';
+    var preview=stops.slice(0,4).map(function(stop){return highlight(stop,query);}).join("、")+(stops.length>4?" …":"");
+    return '<tr class="data"><td><span class="route-name">'+highlight(r.name,query)+'</span><div class="meta">编号 '+esc(r.point_id||"—")+'</div></td>'+
+      '<td><span class="tag">'+highlight(r.category||r.kind||"未分类",query)+'</span><div class="meta">'+highlight(r.kind,query)+'</div></td>'+
+      '<td class="endpoints">'+highlight(r.endpoints||"未提供",query)+'</td>'+
+      '<td>'+esc(r.stop_count||"—")+' 个 · '+esc(r.has_stops||"N")+'</td>'+
+      '<td>'+fare+'</td><td><div class="stops">'+(preview||"未提供")+'</div>'+detail+
+      '<div class="actions"><button type="button" data-edit="'+item.index+'">编辑</button><button type="button" class="danger" data-delete="'+item.index+'">删除</button></div></td></tr>';
+  }).join("");
+}
+function renderStation(rows,query){
+  var body=document.getElementById("stationRows"),start=(page-1)*PAGE_SIZE;
+  if(!rows.length){body.innerHTML="";document.getElementById("emptyStation").hidden=false;return;}
+  document.getElementById("emptyStation").hidden=true;
+  body.innerHTML=rows.slice(start,start+PAGE_SIZE).map(function(item){
+    return '<tr class="data"><td class="route-name">'+highlight(item.station,query)+'</td><td style="text-align:right">'+item.routes.length+'</td><td>'+item.routes.map(function(record){return highlight(record.name,query);}).join("、")+'</td><td>'+item.routes.map(function(record){return esc(record.endpoints||"—");}).join("；")+'</td></tr>';
+  }).join("");
+}
+function render(){
+  var rawQuery=document.getElementById("query").value.trim(),query=searchForm(rawQuery);
+  var kind=document.getElementById("kindFilter").value,category=document.getElementById("categoryFilter").value;
+  currentRows=view==="route"?getRows(query,kind,category):buildStationRows(query,kind,category);
+  var total=currentRows.length,pages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+  if(page>pages)page=pages;
+  document.getElementById("viewRoute").hidden=view!=="route";
+  document.getElementById("viewStation").hidden=view!=="station";
+  if(view==="route")renderRoute(currentRows,rawQuery);else renderStation(currentRows,rawQuery);
+  var from=(page-1)*PAGE_SIZE;
+  document.getElementById("pageInfo").textContent="第 "+page+" / "+pages+" 頁";
+  document.getElementById("resultInfo").textContent="共 "+total+" 筆，顯示 "+(total?from+1+"–"+Math.min(from+PAGE_SIZE,total):0)+" 筆";
+  document.getElementById("status").textContent=view==="station"?"站點反查：輸入站名關鍵字，列出經過該站的線路；可切換站名精確匹配。":"搜尋範圍包括線路名稱、類別、起訖點、票價、班距及站點；原文保留並高亮。";
+  document.getElementById("prev").disabled=page<=1;
+  document.getElementById("next").disabled=page>=pages;
+}
+function resetPage(){page=1;render();}
+function renderAll(){renderFilters();updateStats();render();}
+function buildForm(record){
+  var form=document.getElementById("formGrid");
+  form.innerHTML=FIELDS.map(function(field){
+    var wide=TEXT_FIELDS.indexOf(field)>=0||field==="endpoints"||field==="source_url";
+    var tag=TEXT_FIELDS.indexOf(field)>=0?"textarea":"input";
+    var value=esc(record?record[field]:"");
+    return '<div class="form-row'+(wide?' span-2':'')+'"><label for="field-'+field+'">'+esc(LABELS[field])+'</label><'+tag+' id="field-'+field+'" data-field="'+field+'"'+(tag==="input"?' type="text"':'')+'>'+ (tag==="textarea"?value:"")+'</'+tag+'></div>';
+  }).join("");
+}
+function openEditor(index){
+  editIndex=index;
+  var record=index===null?null:records[index];
+  document.getElementById("modalTitle").textContent=record?"编辑线路":"新增线路";
+  buildForm(record);
+  document.getElementById("overlay").classList.add("show");
+}
+function closeEditor(){document.getElementById("overlay").classList.remove("show");editIndex=null;}
+function saveEditor(){
+  var record={};
+  FIELDS.forEach(function(field){record[field]=document.querySelector('[data-field="'+field+'"]').value;});
+  var next=records.slice();
+  if(editIndex===null)next.push(record);else next[editIndex]=record;
+  try{saveRecords(next);}catch(error){console.error("[data] save failed",error);alert("保存失败，请检查浏览器储存空间。");return;}
+  records=next;page=1;closeEditor();renderAll();
+  document.getElementById("status").textContent="線路資料已保存於此瀏覽器。";
+}
+function deleteRecord(index){
+  if(!confirm("确定删除「"+records[index].name+"」？此操作无法撤销。"))return;
+  var next=records.slice();next.splice(index,1);
+  try{saveRecords(next);}catch(error){console.error("[data] delete save failed",error);alert("保存删除失败，资料未有变更。");return;}
+  records=next;if(page>Math.ceil(records.length/PAGE_SIZE))page=1;renderAll();
+  document.getElementById("status").textContent="線路資料已保存於此瀏覽器。";
+}
+function parseCsv(text){
+  text=String(text).replace(/^\uFEFF/,"");
+  var rows=[],row=[],value="",quoted=false;
+  for(var i=0;i<text.length;i++){
+    var ch=text.charAt(i);
+    if(quoted){if(ch==='"'){if(text.charAt(i+1)==='"'){value+='"';i++;}else quoted=false;}else value+=ch;}
+    else if(ch==='"'){if(value.length)throw new Error("引号出现在栏位中间。");quoted=true;}
+    else if(ch===","){row.push(value);value="";}
+    else if(ch==="\r"||ch==="\n"){if(ch==="\r"&&text.charAt(i+1)==="\n")i++;row.push(value);rows.push(row);row=[];value="";}
+    else value+=ch;
+  }
+  if(quoted)throw new Error("引号未配对。");
+  if(value.length||row.length){row.push(value);rows.push(row);}
+  rows=rows.filter(function(r){return r.some(function(cell){return cell.trim()!=="";});});
+  if(!rows.length)throw new Error("CSV 没有资料。");
+  var headers=rows.shift().map(function(header){return header.trim();});
+  if(FIELDS.some(function(field){return headers.indexOf(field)<0;}))throw new Error("CSV 标题列不完整，请使用本资料库导出的格式。");
+  return rows.map(function(cells,rowIndex){
+    if(cells.length>headers.length&&cells.slice(headers.length).some(function(cell){return cell.trim()!=="";}))throw new Error("第 "+(rowIndex+2)+" 行栏位过多。");
+    var record={};FIELDS.forEach(function(field){record[field]=cells[headers.indexOf(field)]||"";});
+    return record;
+  });
+}
+function csvCell(value){return '"'+String(value==null?"":value).replace(/"/g,'""')+'"';}
+function exportCsv(){
+  var headers=view==="route"?FIELDS:["站點","經過線路數","線路名稱","起訖點"];
+  var rows=view==="route"?currentRows.map(function(item){return FIELDS.map(function(field){return item.record[field];});}):currentRows.map(function(item){return [item.station,item.routes.length,item.routes.map(function(record){return record.name;}).join("、"),item.routes.map(function(record){return record.endpoints;}).join("；")];});
+  var lines=[headers.map(csvCell).join(",")];
+  rows.forEach(function(row){lines.push(row.map(csvCell).join(","));});
+  var blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=view==="route"?"蘇州公交線路_篩選結果.csv":"蘇州公交站點反查_結果.csv";document.body.appendChild(link);link.click();document.body.removeChild(link);
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+function importCsv(event){
+  var file=event.target.files&&event.target.files[0];event.target.value="";
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onerror=function(){alert("读取 CSV 失败。");};
+  reader.onload=function(){
+    var imported;
+    try{imported=parseCsv(reader.result).map(normalize);}catch(error){alert("导入失败："+error.message);return;}
+    if(!confirm("将以 CSV 中的 "+imported.length+" 条资料替换当前资料，确定继续？"))return;
+    try{saveRecords(imported);}catch(error){console.error("[data] import save failed",error);alert("保存导入资料失败，网页数据未有更新。");return;}
+    records=imported;page=1;renderAll();document.getElementById("status").textContent="已匯入並保存 "+records.length+" 條資料。";
+  };
+  reader.readAsText(file,"UTF-8");
+}
+document.getElementById("query").addEventListener("input",resetPage);
+document.getElementById("kindFilter").addEventListener("change",resetPage);
+document.getElementById("categoryFilter").addEventListener("change",resetPage);
+document.getElementById("exactStop").addEventListener("change",resetPage);
+document.getElementById("clearBtn").addEventListener("click",function(){document.getElementById("query").value="";document.getElementById("kindFilter").value="";document.getElementById("categoryFilter").value="";document.getElementById("exactStop").checked=false;resetPage();});
+document.getElementById("prev").addEventListener("click",function(){if(page>1){page--;render();window.scrollTo(0,250);}});
+document.getElementById("next").addEventListener("click",function(){if(page<Math.ceil(currentRows.length/PAGE_SIZE)){page++;render();window.scrollTo(0,250);}});
+document.getElementById("tabRoute").addEventListener("click",function(){view="route";page=1;document.getElementById("tabRoute").classList.add("active");document.getElementById("tabStation").classList.remove("active");render();});
+document.getElementById("tabStation").addEventListener("click",function(){view="station";page=1;document.getElementById("tabStation").classList.add("active");document.getElementById("tabRoute").classList.remove("active");render();});
+document.getElementById("addBtn").addEventListener("click",function(){openEditor(null);});
+document.getElementById("cancelBtn").addEventListener("click",closeEditor);
+document.getElementById("saveBtn").addEventListener("click",saveEditor);
+document.getElementById("overlay").addEventListener("click",function(event){if(event.target===this)closeEditor();});
+document.getElementById("rows").addEventListener("click",function(event){
+  var edit=event.target.closest("[data-edit]"),remove=event.target.closest("[data-delete]");
+  if(edit)openEditor(Number(edit.dataset.edit));
+  if(remove)deleteRecord(Number(remove.dataset.delete));
+});
+document.getElementById("importBtn").addEventListener("click",function(){document.getElementById("csvFile").click();});
+document.getElementById("csvFile").addEventListener("change",importCsv);
+document.getElementById("exportBtn").addEventListener("click",exportCsv);
+loadRecords();renderAll();
+</script>
+</body>
+</html>

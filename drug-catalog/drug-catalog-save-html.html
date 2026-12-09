@@ -1,0 +1,2070 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f1">
+    <meta name="description" content="藥品註冊產品目錄：搜尋、篩選及瀏覽產品註冊資料。">
+    <title>藥品註冊產品目錄</title>
+    <style>
+:root {
+  color-scheme: light;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  color: #172f2b;
+  background: #f5f6f1;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #172f2b;
+  --muted: #78837b;
+  --line: #e5e9e1;
+  --green: #2f725c;
+  --green-dark: #235a48;
+  --pale-green: #eaf2eb;
+  --white: #fff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 87% 2%, rgba(216, 231, 214, 0.42), transparent 26rem),
+    #f5f6f1;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+.site-header {
+  height: 68px;
+  padding: 0 max(28px, calc((100% - 1120px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(30, 60, 49, 0.08);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--green);
+  color: var(--white);
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.header-note {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.page-shell {
+  width: min(1120px, calc(100% - 56px));
+  margin: 0 auto;
+}
+
+.intro {
+  padding: 55px 0 25px;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 10px;
+  font-size: clamp(29px, 4vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.25;
+}
+
+.intro-copy {
+  margin-bottom: 18px;
+  color: #66736b;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.source-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #78837b;
+  font-size: 11px;
+}
+
+.source-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #73a587;
+  box-shadow: 0 0 0 3px #e4eee5;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 9px 0 48px;
+}
+
+.stat-card {
+  min-height: 122px;
+  padding: 19px 22px;
+  border: 1px solid #e7ebe3;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 3px 12px rgba(32, 54, 43, 0.025);
+}
+
+.stat-label,
+.stat-caption {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.stat-value {
+  display: block;
+  margin: 5px 0 1px;
+  color: var(--ink);
+  font-size: 29px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.catalog {
+  padding-bottom: 24px;
+}
+
+.catalog-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 19px;
+}
+
+.catalog-heading .eyebrow {
+  margin-bottom: 6px;
+}
+
+h2 {
+  margin-bottom: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.result-count {
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.filters {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 13px;
+  border: 1px solid #e7ebe3;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.76);
+}
+
+.catalog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 13px;
+}
+
+.csv-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.action-button,
+.row-action-button,
+.dialog-button {
+  min-height: 39px;
+  padding: 0 14px;
+  border: 1px solid #dfe7dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #43574a;
+  font-size: 12px;
+}
+
+.action-button:hover,
+.row-action-button:hover,
+.dialog-button:hover {
+  border-color: #b6cbb7;
+  color: var(--green-dark);
+}
+
+.action-button.is-primary,
+.dialog-button.is-primary {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.action-button.is-primary:hover,
+.dialog-button.is-primary:hover {
+  border-color: var(--green-dark);
+  background: var(--green-dark);
+  color: #fff;
+}
+
+.storage-note {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.product-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+  margin-top: 11px;
+}
+
+.row-action-button {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+.row-action-button.is-danger {
+  border-color: #eee3df;
+  color: #8d594c;
+}
+
+.row-action-button.is-danger:hover {
+  border-color: #d7b6ac;
+  color: #763c31;
+}
+
+.product-card {
+  position: relative;
+}
+
+.product-card .product-topline {
+  padding-right: 4px;
+}
+
+.product-card-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #edf0eb;
+}
+
+.search-field {
+  position: relative;
+  display: flex;
+  flex: 1 1 360px;
+  align-items: center;
+  min-width: 180px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 13px;
+  width: 14px;
+  height: 14px;
+  border: 1.7px solid #7d8b81;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.search-icon::after {
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  width: 6px;
+  height: 1.7px;
+  transform: rotate(45deg);
+  background: #7d8b81;
+  content: "";
+}
+
+.search-field input,
+.filter-field select {
+  width: 100%;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: none;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.search-field input {
+  padding: 0 47px 0 38px;
+}
+
+.search-field input::placeholder {
+  color: #9aa39b;
+}
+
+.search-field input:focus,
+.filter-field select:focus {
+  border-color: #7aa68d;
+  box-shadow: 0 0 0 3px rgba(75, 135, 101, 0.12);
+}
+
+.search-field kbd {
+  position: absolute;
+  right: 10px;
+  padding: 2px 5px;
+  border: 1px solid #e8ebe6;
+  border-radius: 4px;
+  color: #99a199;
+  font-family: inherit;
+  font-size: 9px;
+}
+
+.filter-field {
+  display: grid;
+  flex: 0 1 155px;
+  gap: 5px;
+  color: #77837a;
+  font-size: 10px;
+}
+
+.filter-field select {
+  padding: 0 28px 0 10px;
+}
+
+.clear-button,
+.page-button {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: #5e6b62;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.clear-button:hover,
+.page-button:not(:disabled):hover {
+  border-color: #bdd2c1;
+  color: var(--green-dark);
+}
+
+.catalog-status {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border: 1px solid #f0dfc0;
+  border-radius: 9px;
+  background: #fff9ee;
+  color: #735a2e;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.catalog-status[hidden] {
+  display: none;
+}
+
+.catalog-status.is-error {
+  border-color: #ebd5d0;
+  background: #fff6f3;
+  color: #793f35;
+}
+
+.product-dialog {
+  width: min(660px, calc(100% - 28px));
+  max-height: min(90vh, 840px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #e3e9e1;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 20px 70px rgba(20, 42, 30, 0.25);
+}
+
+.product-dialog::backdrop {
+  background: rgba(20, 36, 28, 0.46);
+}
+
+.product-form {
+  padding: 23px;
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 19px;
+}
+
+.dialog-heading h2 {
+  margin: 0 0 5px;
+  font-size: 21px;
+}
+
+.dialog-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dialog-close {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: #657369;
+  font-size: 20px;
+}
+
+.product-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+
+.product-form-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: #657369;
+  font-size: 11px;
+}
+
+.product-form-field input,
+.product-form-field textarea {
+  width: 100%;
+  min-height: 39px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.product-form-field textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.product-form-field input:focus,
+.product-form-field textarea:focus {
+  border-color: #7aa68d;
+  box-shadow: 0 0 0 3px rgba(75, 135, 101, 0.12);
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.delete-confirmation {
+  padding: 13px 15px;
+  border: 1px solid #ebd5d0;
+  border-radius: 9px;
+  background: #fff6f3;
+  color: #793f35;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.catalog-status[hidden] {
+  display: none;
+}
+
+.product-list {
+  display: grid;
+  gap: 10px;
+}
+
+.product-card {
+  padding: 17px 19px 15px;
+  border: 1px solid #e6eae3;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.88);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.product-card:hover {
+  border-color: #d3e1d4;
+  box-shadow: 0 4px 16px rgba(39, 73, 52, 0.055);
+}
+
+.product-topline {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 0;
+}
+
+.product-heading {
+  min-width: 0;
+}
+
+.product-name {
+  margin: 0 0 5px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.product-manufacturer {
+  margin: 0;
+  color: #7a857c;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.registration-badge {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--pale-green);
+  color: var(--green-dark);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.registration-badge.is-empty {
+  background: #f2f3f0;
+  color: #879087;
+  font-weight: 500;
+}
+
+.registration-badge.status-hk-no {
+  background: #e6f2e8;
+  color: #285c42;
+}
+
+.registration-badge.status-registering {
+  background: #edf2df;
+  color: #5c682f;
+}
+
+.registration-badge.status-unregistered {
+  background: #e8eff5;
+  color: #466779;
+}
+
+.registration-badge.status-medical-device {
+  background: #f2f0e7;
+  color: #756849;
+}
+
+.registration-badge.status-deregistered {
+  background: #f1eee8;
+  color: #766f60;
+}
+
+.registration-rule {
+  max-width: 720px;
+  margin: 8px 0 0;
+  color: #879087;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.product-details {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px 18px;
+  padding-top: 0;
+}
+
+.detail {
+  min-width: 0;
+}
+
+.detail-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #89938b;
+  font-size: 10px;
+}
+
+.detail-value {
+  display: block;
+  color: #47574c;
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.detail-value.is-empty {
+  color: #a4aca5;
+}
+
+.empty-results {
+  padding: 42px 18px;
+  border: 1px dashed #dfe5dc;
+  border-radius: 11px;
+  color: #78837b;
+  text-align: center;
+}
+
+.empty-results strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #435248;
+  font-size: 14px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 19px 0 0;
+}
+
+.pagination[hidden] {
+  display: none;
+}
+
+.page-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.page-indicator {
+  color: #738076;
+  font-size: 11px;
+}
+
+.page-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 25px;
+  padding: 18px 0 26px;
+  border-top: 1px solid #e4e9e1;
+  color: #929b93;
+  font-size: 10px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 850px) {
+  .filters {
+    flex-wrap: wrap;
+  }
+
+  .storage-note {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .search-field {
+    flex-basis: 100%;
+  }
+
+  .filter-field {
+    flex: 1 1 155px;
+  }
+
+  .clear-button {
+    align-self: end;
+  }
+
+  .product-details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .site-header {
+    height: 58px;
+    padding: 0 18px;
+  }
+
+  .header-note {
+    font-size: 10px;
+  }
+
+  .page-shell {
+    width: calc(100% - 36px);
+  }
+
+  .intro {
+    padding: 38px 0 20px;
+  }
+
+  .intro-copy {
+    font-size: 13px;
+  }
+
+  .overview {
+    gap: 8px;
+    margin-bottom: 36px;
+  }
+
+  .stat-card {
+    min-height: 105px;
+    padding: 13px 10px;
+  }
+
+  .stat-label,
+  .stat-caption {
+    font-size: 9px;
+    line-height: 1.5;
+  }
+
+  .stat-value {
+    font-size: 25px;
+  }
+
+  .catalog-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .filters {
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .filter-field {
+    flex-basis: calc(50% - 5px);
+  }
+
+  .registration-field {
+    flex-basis: calc(50% - 5px);
+  }
+
+  .clear-button {
+    flex: 1 1 calc(50% - 5px);
+  }
+
+  .product-card {
+    padding: 14px 13px 13px;
+  }
+
+  .product-name {
+    font-size: 14px;
+  }
+
+  .product-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px 12px;
+  }
+
+  .product-card-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-actions {
+    justify-content: end;
+    margin-top: 0;
+  }
+
+  .product-form {
+    padding: 17px;
+  }
+
+  .product-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .storage-note {
+    flex-basis: auto;
+  }
+
+  .page-footer {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+    </style>
+    <script id="catalog-data" type="text/plain">Manufacturer,Product,HK-No.,Shelf life,Temp,Label,Box,PI,Approved Date,Execution Date,Mark
+LBI,Mycogel Cleansing Gel,,30 Months,,,,,,,
+LBI,IONIL-T SHAMPOO,HK-24559,36 Months,25℃,2,,,,,
+Thea,Oculosan,HK-29782,24 Months,15℃-25℃,,,,,2018-01-03,no need repack
+Fidia,Hyalgan,HK-34494,36 Months,25℃,,,,2019-07-09,2019-12-06,Spec
+Fidia,Connettivina gauze pad,HK-34626,36 Months,30℃,1,,1,,2016-04-28,renewal
+Health Version,Nitrolingual-Spray,HK-35453,36 Months,25℃,,,,,,
+Vifor,Ferum Chewable,HK-36592,60 Months,25℃,,,,2024-09-06,2024-09-09,Spec
+iberfar / Vifor,Ferum Drops,HK-36593,36 Months,30℃,,,,2024-09-04,2025-09-09,
+Vifor,Ferrum Syrup,HK-37841,36 Months,30℃,,,,2026-9-23,2027-10-10,"Manufacturer : Estrada ....
+"
+Stada AG,Metoprolol 100mg,HK-37955,60 Months,25℃,,,,2020-11-16,2020-12-01,STADA Arzneimittel
+Stada AG,Atenolol 50,HK-37959,60 Months,25℃,,,,,2016-08-05,prescription drug
+Stada AG,Diclofenac 100,HK-38246,48 Months,,,,,,2021-07-30,
+LBI,Efficort,HK-38272,24 Months,,1,,,,,
+Stada AG,Acyclovir 800mg (De),HK-41261,60 Months,25℃,,,,2021-11-24,2022-09-15,AG
+Stada AG,Acyclovir 200mg (De),HK-41262,60 Months,25℃,,,,,2019-12-20,box (remove)
+Stada AG,Acyclovir 400 DE,HK-41263,48 Months,25℃,,,,2021-05-05,2022-05-27,AG
+Stada AG,Acyclovir 2g cream,HK-41418,36 Months,25℃,1,,,2026-08-19,2027-08-19,to 24M
+Stada AG,Acyclovir 5g cream,HK-41418,36 Months,25℃,,,,2026-08-19,2027-08-19,to 24M
+Stada AG,Tramadol 50,HK-41704,60 Months,25℃,,,,,,PI changed
+Stada AG,Tramadol inJ,HK-41705,60 Months,25℃,,,,,,
+Stada AG,Tramadol drops,HK-41706,36 Months,25℃,,,,2024-04-01,2024-04-18,
+LBI,Verrufilm,HK-42195,24 Months,25℃,,,,,,
+Ethypharm,Tolexine 100mg,HK-42566,,25℃,,,,,,
+Ethypharm,Tolexine 50mg,HK-42754,,25℃,,1,1,,,
+Stada AG,Acyclovir cold Sores Cream,HK-46165,60 Months,,,,,2023-12-07,2023-12-12,Manufacturer PI
+Stada AG,Lisinopril 10mg,HK-47999,36 Months,25℃,,,,2021-03-29,2021-04-30,Manufacturer
+Stada AG,Lisinopril 5mg,HK-48000,,,,,,,2018-06-22,PI (Warning)
+Stada AG,Enalapril 5mg,HK-48186,36 Months,25℃,,,,,,Prescription Drug
+Stada AG,Felodipin 5mg,HK-49353,48 Months,25℃,,,,,2016-07-25,1P + GmbH
+Stada AG,Felodipin 2.5mg,HK-49959,48 Months,25℃,,,,,2016-07-25,1P + GmbH
+Takeda,Venofer,HK-50860,24 Months,30℃,1,,1,,2025-01-10,PI
+Stellapharm,Azicine stella 250mg,HK-51372,36 Months,30℃,,,,2026-04-20,2026-06-01,NEW pi
+Mipharm,Budesonide,HK-51729,24 Months,25℃,,,,2024-05-22,2024-05-27,new label
+Stellapharm,Loratadin 10mg,HK-51910,60 Months,30℃,,,,,2018-08-28,BD branch
+Stellapharm,治敏寧,HK-52583,36 Months,30℃,,,,,2019-03-01,
+Stada AG,Fluta-cell 250,HK-52992,60 Months,25℃,,,,,2018-04-24,
+Stada AG,Amlodipin 5mg,HK-53340,48 Months,30℃,1,,,,2019-09-18,blister (BD)
+Stada AG,Kamistad -Gel N,HK-53818,60 Months,25℃,,,,2020-08-11,2020-10-02,
+Stellapharm,Dudencer 20mg 30's,HK-54595,36 Months,30℃,,,,2021-02-09,2021-04-12,Stella
+Stellapharm,Itranstad,HK-54674,36 Months,30℃,,,,2023-07-07,2023-07-13,Stella
+Stellapharm,Domperidon 10mg,HK-54851,36 Months,30℃,,,,,2019-12-20,blister
+Mithra,Daphne,HK-55320,60 Months,25℃,,,,2016-08-05,2016-08-05,Prescription Drug
+Stellapharm,Lipistad 10mg (100's),HK-55765,36 Months,30℃,,,,2024-05-24,2025-01-08,PI140625 effect 2027.03.05
+Stellapharm,Lipistad 10mg (30's),HK-55765,36 Months,30℃,,,,2024-05-24,2025-01-08,PI140625 effect 2027.03.05
+Stellapharm,Lipistad 10mg (500's),HK-55765,36 Months,30℃,,PL250322-T,PI160422-T,2024-05-24,2025-01-08,PI140625 effect 2027.03.05
+Pymepharco,Cefuroxim 250,HK-56122,24 Months,30℃,,,,2022-07-28,2022-08-01,
+Stellapharm,Stadovas 5,HK-56532,36 Months,30℃,,,,2021-08-11,2021-10-01,Stella
+Stellapharm,Losartan 50mg,HK-57110,36 Months,30℃,,,,,2019-05-27,bd branch
+Stellapharm,Irbesartan 150mg,HK-57480,36 Months,30℃,1,,1,,2017-06-14,PI
+Stellapharm,Stadovas 10,HK-58070,36 Months,30℃,,1,1,2025-09-16,2025-09-22,Label & PI +500's
+Britannia,Apo-go PFS,HK-58096,24 Months,25℃,1,,1,2022-10-31,2022-10-31,Manufacturer
+Piramal,Isoflurane,HK-58404,60 Months,25℃,,,,2025-09-11,2026-09-26,Specifications
+Excelvision,Larmabak,HK-58641,24 Months,25℃,1,,,2023-11-14,2023-11-17,
+Thea,Timabak 0.5%,HK-58642,24 Months,25℃,1,,1,2025-10-24,2026-11-13,"new pack
+"
+Aldo-Union,Silvederma,HK-58659,36 Months,30℃,1,,,2018-12-11,2019-02-01,中文label
+LBI,Ketrel,HK-58939,36 Months,25℃,,,,,,
+LBI,Minoxidil 5%,HK-59197,36 Months,25℃,,,1,,,
+LBI,Minoxidil 2%,HK-59198,36 Months,25℃,1,1,2,,,
+Sun,Carbidapa & Levodopa 50mg/20mg,HK-59906,36 Months,25℃,,,,,2016-08-05,
+Sun,Pantoprazple 40mg powder,Hk-60028,18 Months,25℃,,,,2024-10-31,2025-10-31,18-24 Months
+Stellapharm,Lipistad 20mg 100's,HK-60371,36 Months,30℃,,,,2026-10-05,2026-10-13,PI (040725)
+Stellapharm,Lipistad 20mg 30's,HK-60371,36 Months,30℃,,,,2026-10-05,2026-10-13,PI (040725)
+Stellapharm,Lipistad 20mg 500's,HK-60371,36 Months,30℃,,,,2026-10-05,2026-10-13,PI (040725)
+Thea,Azyter,HK-60515,18 Months,25℃,1,,,2024-03-04,2024-03-06,new pi
+Stada AG,Cefastad,HK60641,36 Months,30℃,,,,,,
+Stellapharm,Felostad 5 100's,HK-60650,36 Months,30℃,,,,2025-02-19,2025-02-28,500' S pl
+Rafarm,Mosmass,HK-60823,36 Months,25℃,,,,2020-05-12,2021-04-30,Blister
+Stellapharm,Trimetazidin 20mg,HK-60876,24 Months,30℃,,,,,2019-04-10,spec & excipient
+Stellapharm,Orlistat 120mg,HK-60936,24 Months,30℃,,,,,2019-04-04,bd branch
+Stellapharm,Asthmatin 10mg,HK-61065,24 Months,30℃,,1,,2024-10-04,2025-10-04,Excipient
+Stellapharm,Rabestad 20,HK-61082,24 Months,30℃,,1,1,2021-07-15,2021-09-02,
+Stellapharm,Staclazide 30 MR,HK-61086,36 Months,30℃,,1,,,,sell on macau
+Stada AG,APO - go PEN,HK-61219,,25℃,,,,,2018-03-22,PI (Warning)
+Farmila,Virgan,HK-61397,36 Months,30℃,,,,2026-01-16,2026-01-21,Box PI Spec
+Orion,Orfarin 3mg,HK-61443,36 Months,25℃,,,,2025-09-02,2026-09-02,New PI
+Stellapharm,Lostad HCT 50/12.5,HK-61888,36 Months,30℃,1,,1,2022-11-04,2023-11-03,PI
+Stellapharm,Fexostad 180,HK-61898,36 Months,30℃,,,,2024-04-30,2024-05-02,24 to 36 Months
+Stada AG,Mesna,HK-61977,60 Months,25℃,,,,2025-07-29,2026-03-02,Manufacturer PI Label
+Sun,Temozolomide 20mg Cap,HK-62466,24 Months,25℃,,,,2024-03-12,2024-04-01,Spec; Excipients
+Eirgen Pharma,Exemestane 25mg,HK-62482,24 Months,25℃,,,,2022-02-01,2022-02-15,
+Fidia,Itami,HK-62515,36 Months,,,1,1,2023-11-23,2023-11-30,"PI ,address"
+Aguettant,"Sodium Valproate 400mg/4ml
+",HK-62619,36 Months,30℃,,,,2026-06-05,2026-06-09,PI
+Stada AG,Valsartan HCT 80mg/12.5,HK-62705,36 Months,25℃,,,,2018-02-20,2018-08-10,PI
+Stada AG,Lantanprost & Timolol 2.5ml,HK-62743,36 Months,2-8℃,,,,2024-03-22,2024-03-22,
+Stellapharm,Vorifend Stella 500mg,HK-62773,36 Months,30℃,1,,1,2025-09-13,2025-09-19,Stella
+Aguettant,Noradrenaline Aguettant  1mg/ml,HK-62831,24 Months,25℃,,,,2024-06-03,2024-06-07,Box color
+Stada AG,Snup,HK-62832,60 Months,25℃,,,,2018-12-06,2019-05-31,Box
+IFC,Minoxidil,HK-63037,,,1,1,1,2021-07-05,2021-07-27,address
+Stada AG,Sildenafil 100mg,HK-63039,60 Months,25℃,,,,2018-03-01,2018-04-01,
+Stada AG,Sildenafil 50mg,HK-63040,60 Months,25℃,,,,2018-03-01,2018-04-01,shelf life 60months
+Stellapharm,Zopistad 7.5,HK-63162,36 Months,30℃,,,,2021-09-17,2022-01-01,Stella
+Stellapharm,Lorastad D,HK-63392,36 Months,30℃,1,,1,2023-11-29,2024-11-27,
+RJ,Vancomycin 500mg,HK-63663,24 Months,25℃,,,,2020-07-27,2020-08-05,Shelf life
+Thea,Dicloced 1mg/ml,HK-63714,24 Months,25℃,1,,1,2023-03-07,2024-03-05,PI
+Stada AG,Ziprasidon 60mg,HK-63937,60 Months,25℃,,,,2021-11-17,2022-02-01,master fomula
+Stada AG,Ziprasidon 80mg,HK-63938,60 Months,25℃,,,,2021-11-17,2022-02-01,master fomula
+Stada AG,Ziprasidon 40mg,HK-63939,60 Months,25℃,,,,2021-11-17,2022-02-01,master fomula
+Stada AG,Ziprasidon 20mg,HK-63940,60 Months,25℃,,,,2021-11-17,2022-02-01,master fomula
+Stellapharm,Levofloxacin 250mg,HK-63952,36 Months,30℃,,,,,2019-03-01,HCM (PI Warning)
+Sun,Olanzapne Tab 10mg,HK-64182,36 Months,,,,,2026-02-27,2026-03-06,
+Sun,Olanzapne Tab 5mg,HK-64183,36 Months,,,,,2026-02-27,2026-03-06,
+Stellapharm,Sezstad 10,HK-64259,36 Months,30℃,,1,1,2025-01-06,2025-01-07,shelf life
+Stellapharm,Pantostad 40,HK-64261,36 Months,30℃,1,,,2021-07-15,2021-08-31,Stella
+NIhon,Cilostazol 50mg,HK-64358,36 Months,25℃,,,,2017-06-08,,H612
+Taro,Betaderm,HK-64459,36 Months,25℃,,,,,2018-06-25,
+Aguettant,EPHEDRINE AGUETTANT SOLUTION FOR INJECTION 30MG/10ML,HK-64460,,,,,,,,
+Hemofarm / Stada,Irbesartan/HCT Stada 150mg/12.5mg,HK-64461,60 Months,25℃,,,,2025-08-13,2026-08-26,PI
+Aguettant,EPHEDRINE AGUETTANT SOLUTION FOR INJECTION 30MG/ML,HK-64512,,,,,,,,
+Aguettant,Bupivacaine for Spinal -5 Amp,HK-64812,36 Months,30℃,,,,2024-08-21,2024-09-02,30℃ & PI
+Aguettant,Bupivacaine for Spinal-20 Amp,HK-64812,36 Months,25℃,,,,2023-07-10,2024-07-20,deletion 20's pack
+Stellapharm,Stadloric 200,HK-64865,48 Months,30℃,,,,2025-06-02,2025-06-16,Stella
+Help S.A.,Orlobin,HK-65036,36 Months,25℃,,,,2021-02-09,2021-02-11,PI
+KRKA,Dehinel Plus,HK-65112,24 Months,25℃,,,,,,blister (not approval yet)
+Rubio,Resincolestiramina Powder 4g,HK-65164,60 Months,30℃,,,,,,
+RJ,Alvoles Powder 250mg,HK-65539,48 Months,25℃,,,,2024-10-08,2024-10-15,
+Anfarm Hellas S.A.,Nortolan,HK-65564,36 Months,25℃,,,,2025-05-06,2025-05-11,Blister
+Gland,Tigevitae Powder 50mg,HK-65742,24 Months,25℃,,,,2026-06-15,2026-06-22,2D
+Anfarm Hellas S.A.,Zithrotel,HK-65743,36 Months,30℃,,,,2026-05-04,2026-08-01,spec
+Aguettant,"LEVETIRACETAM AGUETTANT 
+ 100MG/ML",HK-65849,,,,,,,,
+Anfarm Hellas S.A,Maxilin,HK-65860,36 Months,30℃,,,,2020-04-02,2020-04-02,
+KRKA,Rycarfa Flavour 20mg,HK-65874,36 Months,25℃,,,,2021-10-20,2022-02-28,New Pack
+KRKA,Rycarfa Flavour 50mg,HK-65875,36 Months,25℃,,,,2021-10-20,2022-02-28,New pack
+Sun,"Bupropion Hydrochloride
+  Sustained-Release Tab  150mg",HK-65953,24 Months,25℃,,,,2026-07-16,2026-07-16,"2d matrix code
+"
+Thea,Monopost,HK-65985,24 Months,25℃,,,,2025-10-21,2026-11-08,Use the single-dose containers within 10 days
+Aguettant,Calcium-Aguettant Solution for Inj/Infusion 10% W/V,HK-66062,36 Months,25℃,,,,2023-06-29,2023-07-06,多一個for
+Anfarm Hellas S.A,Aristin-C,HK-66096,36 Months,25℃,,,,2022-09-19,2022-09-26,
+Aguettant,JUNYELT CONCENTRATE FOR SOLUTION FOR INFUSION,HK-66112,,,,,,,,
+Stada AG,Etoricoxib Stada Tab 120mg,HK-66166,36 Months,25℃,,,,,2021-04-01,Permit
+Stada AG,Etoricoxib Stada Tab 60mg,HK-66166,36 Months,25℃,,,,,2021-04-01,Permit
+Stada AG,Etoricoxib Stada Tab 90mg,HK-66167,36 Months,25℃,,,,,2021-04-01,Permit
+BaikanPharma,Levofloxacin eye drops,HK-66186,36 Months,30℃,,,,2021-03-04,2021-10-05,new pack
+Aguettant,Phenylalpha PFS 500MCG/10ml,HK-66214,,,,,,2024-05-22,2024-05-22,old address
+Aguettant,Phenylalpha Solution for Inj 500MCG/10ML,HK-66389,,,,,,,,
+Stellapharm,L-Stafloxin 250,HK-66419,36 Months,30℃,,,,2020-09-22,2021-03-20,Stella
+Stellapharm,Bisostad 5,HK-66464,36 Months,25℃,,,,2025-05-19,2025-05-30,new PI
+Orion,Dexmedetomidine,HK-66522,36 Months,25℃,,,,2021-08-03,2021-09-30,
+Stellapharm,Clopistad,HK-66523,36 Months,25℃,,,,2025-08-08,2025-09-15,"spec , PI, 500's"
+Aguettant,"Nicardipine Inj/infusion 10mg/10ml
+",HK-66577,24 Months,25℃,,,,2023-5-11,2023-05-17,PI
+Aguettant,Adrenaline PFS 1mg/10ml,HK-66600,24 Months,25℃,,,,2020-03-20,2020-03-20,
+Stellapharm,Metformin Stella 500mg,HK-66685,60 Months,30℃,,,,2025-01-02,2026-01-02,
+Phebra,Calcium Chloride Inj,HK-66744,36 Months,30℃,,,,2025-09-10,2026-08-04,PI (no arrival)
+Stellapharm,Lostad T50 (500'),HK-66896,36 Months,30℃,,,,2025-01-24,"2025-01-28
+",Change spec excipient
+Stellapharm,Lostad T50 50mg 100's,HK-66896,36 Months,30℃,,,,2025-01-24,2025-01-28,Change spec excipient
+Stellapharm,Lostad T50 50mg 30's,HK-66896,36 Months,30℃,,,,2025-01-24,2025-01-28,Change spec excipient
+Stellapharm,Acyclovir Stella 200mg,HK-66909,48 Months,30℃,,,,2024-07-29,2025-01-16,Change Spec
+Thea,Aprokam,HK-66973,18 Months,25℃,1,1,1,2023-11-07,2024-11-17,"Box, PI Label"
+Stellapharm,Stadnex 20 Cap 28's,HK-66978,24 Months,30℃,,1,1,2021-01-28,2021-01-28,SDK Reg no changed
+Stellapharm,Stadnex 40 Cap 28's,HK-66979,24 Months,30℃,,1,1,2021-01-28,2021-01-28,permit
+Stellapharm,Enalapril Stella 10mg,HK-66986,36 Months,30℃,1,,1,2021-02-18,2021-02-18,
+Stellapharm,Enalapril Stella 5mg,HK-66987,36 Months,30℃,1,,1,2021-02-17,2021-02-17,
+Stellapharm,Lansoprazole Stella 30mg,HK-66988,36 Months,30℃,,1,1,2021-02-18,2021-02-18,permit
+Stellapharm,Telmisartan Stella 40mg,HK-67006,36 Months,30℃,1,,1,2025-09-4,2026-09-11,Spec; 36M
+Stellapharm,Odistad 120,HK-67026,24 Months,30℃,,,,2022-10-24,2023-10-21,
+Stellapharm,Acyclovir Stella 800mg,HK-67043,48 Months,30℃,,,,2024-07-22,2024-09-13,Spec
+Stellapharm,Osarstad 80,HK-67061,24 Months,30℃,1,,1,2023-07-19,2023-07-20,"Spec, Excipients"
+Stellapharm,Acyclovir Stella 400mg,HK-67072,48 Months,30℃,,,,2024-06-24,2024-06-26,spec
+Stellapharm,Clarithromycin Stella 500mg,HK-67073,36 Months,30℃,1,,1,2021-05-13,2021-05-13,permit
+Stellapharm,Trimetazidin Stella 35mg,HK-67074,36 Months,30℃,,,,,2021-05-13,permit
+Orion,Methotrexate tab 2.5mg,HK-67078,36 Months,25℃,,,,2025-07-15,2025-07-18,Spec
+Stellapharm,Cetirizin Stella 10mg 10's,HK-67143,36 Months,30℃,,,,2024-05-07,2024-05-14,Permit
+Stellapharm,Cetirizin Stella 10mg 500's,HK-67143,36 Months,30℃,,,,2024-05-07,2024-05-14,
+Stellapharm,Cetirizin Stella 10mg 50's,HK-67143,36 Months,30℃,,,,2024-05-07,2024-05-14,Permit
+Stellapharm,樂敏得,HK-67143,36 Months,30℃,,,,2021-09-23,2021-11-01,10's
+Stellapharm,Clarithromycin Stella 250mg,HK-67144,36 Months,30℃,,,,2021-07-27,2021-07-27,Permit
+Stellapharm,Naupastad 10,HK-67145,36 Months,30℃,,,,2021-07-27,2021-07-27,permit
+Stellapharm,Rosuvastatin Stella 10mg,HK-67163,24 Months,30℃,,,,2026-07-03,2026-07-08,PI (030725)
+Stellapharm,Glimepiride Stella 2mg,HK-67194,36 Months,30℃,1,,1,2024-10-21,2024-10-23,Spec to 36 M
+Farmak,Gemotran 250mg/5ml,HK-67214,36 Months,25℃,,,,2021-09-28,2021-09-28,permit
+Stellapharm,Nebivolol 5mg 30's,HK-67318,36 Months,30℃,1,,1,2022-01-03,2022-01-03,
+Stellapharm,Loperamid 2mg,HK-67336,60 Months,30℃,1,,1,2022-01-20,2022-01-20,permit
+Bioindustria L.I.M.,Levobupivacaina,HK-67344,36 Months,25℃,1,1,1,2022-01-28,2022-01-28,
+Stellapharm,Fluconazol 150mg,HK-67374,24 Months,30℃,,,,2024-07-03,2024-07-08,HK
+Stellapharm,Lorastad 10 100's,HK-67375,24 Months,30℃,,,,2022-02-28,2022-02-28,
+Stellapharm,Lorastad 10 20's,HK-67375,60 Months,30℃,,,,2023-02-10,2024-02-09,
+Stellapharm,Lorastad 10 tablets 500's,HK-67375,60 Months,30℃,,,,2025-11-03,2026-03-26,2D matrix
+Stellapharm,Tadalafil 20mg Tab 2's,HK-67376,36 Months,30℃,,1,1,2022-02-28,2022-02-28,Permit
+Stellapharm,Meloxicam Stella 7.5,HK-67389,36 Months,30℃,,,1,2022-03-24,2022-03-24,
+Stellapharm,Rosuvastatin Stella 20mg,HK-67398,24 Months,30℃,1,,,2025-09-19,2025-09-29,PI (030725)
+Stellapharm,Stadeltine 5mg,HK-67399,36 Months,30℃,,1,1,"2023-12-08
+","2023-12-13
+",Spec
+Stellapharm,Stadlofen 50,HK-67474,36 Months,30℃,,1,1,2022-06-13,2022-06-13,Permit
+Bioindustria L.I.M,Fluconazol Solution for infu 100mg/50ml,HK-67485,36 Months,25℃,,,,2023-06-01,2023-06-01,
+Bioindustria L.I.M,Fluconazol Solution for infu 200mg/100ml,HK-67486,36 Months,25℃,,,,2023-06-01,2023-06-01,
+Stellapharm,Asthmatin 4mg,HK-67629,24 Months,30℃,1,,1,2022-11-14,2022-11-14,permit
+Stellapharm,Febustad 80,HK-67630,36 Months,30℃,1,,,2025-07-22,2025-07-28,"36 months
+"
+Help S.A.,Inestom Pediatric Oral Solu 300mg/ml,HK-67686,24 Months,25℃,,,,2022-12-22,2022-12-22,permit
+Aguettant,EPHEDRINE AGUETTANT SOLUTION FOR INJECTION IN PRE-FILLED SYRINGE 30MG/10ML,HK-67698,,,1,1,1,2023-01-09,2023-01-09,
+Adamed pharma,Eplerenone tab 25mg,HK-67700,60 Months,25℃,,,,2025-04-24,2025-05-01,
+Adamed pharma,Eplerenone tab 50mg,HK-67701,60 Months,25℃,,,,2025-04-24,2025-05-01,
+Lusomedicamenta,Brinzolamide & Timolol 1% wv +0.5%WV,HK-67748,30 Months,25℃,,,,2026-03-20,2026-04-01,30 months
+Aguettant,ZINC AGUETTANT CONCENTRATE FOR SOLUTION FOR INFUSION 10MG/10ML,HK-67789,,,,,,,,
+Thea,Fixapost,HK-67800,24 Months,30℃,,1,1,2025-03-26,2025-09-30,new PI
+Vem,Milricor Solution for Inj/infusion 10mg/10ml,HK-67864,48 Months,25℃,,,,2024-11-19,2024-12-19,PI
+Aguettant,SELENIUM AGUETTANT CONCENTRATE FOR SOLUTION FOR INFUSION 100MCG/10ML,HK-68022,,,,,,,,
+Remedica / Stada,Abirateron Stada 250mg,HK-68080,36 Months,30℃,,,,2026-01-02,2026-01-02,
+Aguettant,PHENYLALPHA SOLUTION FOR INJECTION OR INFUSION 2MG/20ML,HK-68154,,,,,,,,
+Novell,Notrixum 50mg/5ml,HK-68566,24 Months,,,,,2025-08-06,2025-08-06,
+Biocodex,Diacomit caps 250mg,HK-68797,36 Months,25℃,1,1,1,2025-08-06,2025-08-06,Permit
+Biocodex,Diacomit caps 500mg,HK-68798,,,,,,2025-08-06,2025-08-06,Permit
+Biocodex,Diacomit Powder for oral suspension 2500mg,HK-68799,,,,,,2025-08-06,2025-08-06,Permit
+Biocodex,Diacomit Powder for oral suspension 500mg,HK-68800,,,,,,2025-08-06,2025-08-06,Permit
+Stellapharm,Stadmazol 500,HK-68913,,,1,,1,2025-11-26,2025-11-26,permit
+Aguettant,ROCURONIUM AGUETTANT SOLUTION FOR INJECTION IN PRE-FILLED SYRINGE 50MG/5ML,HK-69175,,,,,,,,
+Stada AG,Atenolol 100,,60 Months,25℃,,,,2024-12-10,2025-12-30,Change Box /Blister
+Thea,Blephaclean,unregistered,,,2,,1,,,
+Thea,Blephademodex,unregistered,24 Months,8-25℃,,,,,,no repack
+Huons,Cal-D-Up Chewable Tab,unregistered,36 Months,25℃,,,,,,
+Stellapharm,Diclofenac Gel,unregistered,36 Months,30℃,,,,,,Macau
+Fidia,Hyalo GYN,unregistered,,,1,,,,,
+Fidia,Hyalone,,24 Months,25℃,1,,,,,
+Fidia,Hyalubrix,,24 Months,25℃,1,,,,,
+Fidia,Hymovis,,,2-25℃,1,,,,,
+IFC,LicoForte,,,,,1,1,,,
+Stada AG,Lisinopril 20mg,,36 Months,25℃,,,,,2020-05-15,revome thainland
+Stada AG,Mar plus 3%,unregistered,36 Months,25℃,,,,,,
+Stada AG,Metoprolol 200mg,,60 Months,25℃,,,,,2015-09-21,Prescription Drug
+Stellapharm,Nifedipine T20,unregistered,48 Months,30℃,,,,,,Macau
+Thea,Nutrof Total,unregistered,,25℃,,1,1,,,
+Fidia,Replasyn,unregistered,36 Months,,,1,1,,,
+Fidia,Ricrolin 2ml,unregistered,,,,,,,,
+Stellapharm,Scanneuron,"unregistered
+",24 Months,30℃,,1,1,,,
+Stellapharm,stadgentri cream 10g,unregistered,24 Months,30℃,,,,,,Macau
+PDRadiopharma,Techne MDP,,,2-8℃,,,,2020-08-05,2020-08-14,
+PDRadiopharma,TechnePYP,,,2-8℃,,,,2020-06-05,2020-06-08,
+Sun,Temozolomide 100mg Cap,HK-62467,24 Months,25℃,,,,2025-10-13,2025-10-20,Spec; Excipients
+Thea,Thealoz Duo,unregistered,36 Months,8-30℃,1,,,,,6 months after first opening
+Finecure,"AZOM
+  POWDER FOR ORAL SUSPENSION 200MG/5ML",HK-64698,,,,,,,,
+Finecure,"EMOXYLIN POWDER FOR ORAL
+  SUSPENSION 125MG/5ML",HK-64866,,,,,,,,
+Finecure,"FINEMOX-CV 457 POWDER FOR
+  ORAL SUSPENSION",HK-64924,,,,,,,,
+Finecure,FINEMOX-CV 375 TABLETS,HK-64927,,,,,,,,
+Finecure,FINEMOX-CV 625 TABLETS,HK-64928,,,,,,,,
+Finecure,FINEMOX-CV 1000 TABLETS,HK-64929,,,,,,,,
+Able,Metronidazole Injection USP 500mg/100ml,HK-69139,,,,,,,,
+Glenmark,IMIQUIMOD CREAM USP 5% W/W,HK-68923,,,,,,,,
+Dai Han,Furosemide Solution for Injection 20mg/2ml,HK-69145,,,,,,,,
+Sun,"Anastrozole
+  Tab 1mg",HK-59928,,,,,,,,
+Sun,Finasteride Tab USP 5mg,HK-59668,,,,,,,,
+Sun,"Carbidopa & Levodopa
+  Extended Release Tab 50mg/200mg",HK-59906,,,,,,,,
+Sun,"Carbidopa & Levodopa Tab
+  25mg/100mg",HK-62747,,,,,,,,
+Sun,"Carbidopa & Levodopa Tab
+  25mg/250mg",HK-62746,,,,,,,,
+Sun,"Docetael
+  Powder & Solvent for Concentrate for
+
+    solu for Infusion 20mg",HK-61388,,,,,,,,
+Sun,"Duloxetine Hydrochloride
+  Delayed Release Capsules USP 30 mg",,,,,,,,,
+Sun,"Duloxetine Hydrochloride
+  Delayed Release Capsules USP 60 mg",,,,,,,,,
+Sun,"Duloxetine Hydrochloride
+  Delayed Release Capsules USP 60 mg",,,,,,,,,
+Sun,"Doxorubicin Hydrochloride Pegylated Liposomal
+
+    Concentrate for IV Infusion 2 mg/ml 10ml",,,,,,,,,
+Sun,"Doxorubicin
+  Hydrochloride Pegylated Liposomal
+
+    Concentrate for IV Infusion 2 mg/ml 10ml",,,,,,,,,
+Sun,"Donepezil Hydrochloride Tab
+  10mg",HK-61030,,,,,,,,
+Sun,"Donepezil Hydrochloride Tab
+  5mg",HK-61031,,,,,,,,
+Sun,"Olanzaoine Tab
+  5mg (HK-59235)",Deregistered,,,,,,,,
+Sun,Olanzaoine Tab10mg (HK-59234),Deregistered,,,,,,,,
+Sun,"Irinotecan HCL Inj 20mg/ml
+  (HK-58815)",Deregistered,,,,,,,,
+Sun,"Galantamine
+  Hydrobromide Extended Release Cap 8mg",HK-65460,,,,,,,,
+Sun,"Galantamine Hydrobromide
+  Extended Release Cap 16mg",HK-65459,,,,,,,,
+Sun,"Galantamine Hydrobromide
+  Extended Release Cap 24mg",HK-65461,,,,,,,,
+Sun,"Gemcitabine
+  for Inj 1g",HK-58052,,,,,,,,
+Sun,Gemcitabine for Inj 200mg,HK-58051,,,,,,,,
+Sun,"Olanzapine Orally
+  Disintegrating Tab 5mg",HK-64183,,,,,,,,
+Sun,"Olanzapine Orally
+  Disintegrating Tab 10mg",HK-64182,,,,,,,,
+Sun,Octreotide Inj 50mcg/ml,HK-59309,,,,,,,,
+Sun,Octreotide Inj 100mcg/ml,HK-59308,,,,,,,,
+Sun,"Oxaliplatin
+  for Inj 50mg",HK-60056,,,,,,,,
+Sun,Oxaliplatin for Inj 100mg,HK-60057,,,,,,,,
+Sun,Carboplatin Inj 10mg/ml,HK-61610,,,,,,,,
+Sun,"Oxcarbazepine
+  Tab 300mg",HK-58871,,,,,,,,
+Sun,Oxcarbazepine Tab 600mg,HK-58872,,,,,,,,
+Sun,"Pantoprazole
+  for Inj 40mg",HK-60028,,,,,,,,
+Sun,"Pantoprazole Sodium Delayed
+  Release Tab 40mg",HK-58494,,,,,,,,
+Sun,"Quetiapine
+  Fumarate Tab 25mg",HK-65508,,,,,,,,
+Sun,Quetiapine Fumarate Tab 100mg,HK-65509,,,,,,,,
+Sun,Quetiapine Fumarate Tab 200mg,HK-65507,,,,,,,,
+Sun,Quetiapine Fumarate Tab 300mg,HK-65506,,,,,,,,
+Sun,Rivastigmine Cap 1.5mg,HK-64710,,,,,,,,
+Sun,Rivastigmine Cap 3mg,HK-64708,,,,,,,,
+Sun,Rivastigmine Cap 4.5mg,HK-64716,,,,,,,,
+Sun,Rivastigmine Cap 6mg,HK-64709,,,,,,,,
+Sun,Topiramate Tab 25mg,HK-64184,,,,,,,,
+Sun,Topiramate Tab 50mg,HK-64179,,,,,,,,
+Sun,Topiramate Tab 100mg,HK-64180,,,,,,,,
+Sun,"Zoledronic Acid Solution for
+  Infusion 5mg",HK-66187,,,,,,,,
+Sun,"Zoledronic Acid concentrate
+  for Solution for Infusion 4mg/5ml",HK-61571,,,,,,,,
+Sun,Medabon,HK-64599,,,,,,,,
+Sun,"PemetrexedPowder for
+  concentrate for solution for Infusion 100mg",HK-66063,,,,,,,,
+Sun,"PemetrexedPowder for
+  concentrate for solution for Infusion 500mg",HK-64688,,,,,,,,
+Sun,"Bortezomib
+  Powder for Solution for Inj 3.5mg",,,,,,,,,
+Sun,"Aripiprazzole
+  Tablets 5mg",HK-65314,,,,,,,,
+Sun,Aripiprazzole Tablets 10mg,HK-65315,,,,,,,,
+Sun,Aripiprazzole Tablets 15mg,HK-65317,,,,,,,,
+Sun,"Esomeprazole
+  sodium for Inj 40mg",HK-63032,,,,,,,,
+Sun,"Capecitabine
+  Tab USB 500mg",HK-65481,,,,,,,,
+Sun,"Paliperidone
+  Extended Release Tab 3mg",,,,,,,,,
+Sun,"Paliperidone Extended Release
+  Tab 6mg",,,,,,,,,
+Sun,"Paliperidone Extended Release
+  Tab 9mg",,,,,,,,,
+Sun,"Atomoxetine
+  Capsules 10mg",,,,,,,,,
+Sun,"Atomoxetine
+  Capsules 18mg",,,,,,,,,
+Sun,Atomoxetine Capsules 25mg,,,,,,,,,
+Sun,Atomoxetine Capsules 40mg,,,,,,,,,
+Sun,Atomoxetine Capsules 60mg,,,,,,,,,
+Alpex,"Sodium Acid Phosphate Effervescent Tablets 1936mg
+","HK-69157
+",,,,,,2026-07-26,2026-07-26,"Permit
+"
+"SAG Manufacturing, S.L.U.",Dutamsuvitac Cap 0.5mg/0.4mg Box of 30's,HK-68916,,,,,(Jan 2026),2026-08-14,2027-08-12,
+Piramal,Sojourn Liquid for Inhalation ,HK-56752,,,,,24.12.2025,2026-08-12,2026-09-01,
+Aguettant,Phenylalpha Solution for Inj In PFS 500mcg/10ml,HK-66214,,,,,2026-05-05,2027-03-27,Manufacturer : Box ; label ; PI,
+Hemofarm / Stada,Irbesartan/HCT Stada 300mg/12.5mg,HK-64456,60 Months,25℃,,,,2025-08-13,2026-08-26,PI
+Hemofarm / Stada,Irbesartan/HCT Stada 300mg/12.5mg,HK-64462,60 Months,25℃,,,,2025-08-13,2026-08-26,PI
+Apothecon / Waymade,Trientine 200 mg Cap. Box of 100',HK-67991,36 Months,2℃ - 8℃,,,,2026-02-27,2026-03-06,Label (carton & bottle)
+Able,Fosfomycin (Sodium) 4g IV (Sanofos) Box of 1 vial,"Named patient
+",,,,,,,,
+Farmak,Betoftan Eye Drops suspension 0.25% w/v,HK-68272,,,,,,2026-09-03,2026-09-14,cardbox & label
+Delpharm Tours / Pharmanovia / Atnahs,Synacthen Solution for Inj 250mcg/1ml,HK-69227,48 Months,2-8℃,,,,2026-09-11,2026-09-11,permit
+Hemofarm / Stada,APO-GO POD SOLUTION FOR INFUSION IN CARTRIDGE 100MG/20ML ,HK-68922,24 Months,30℃,,,,2025-12-08,2025-12-08,Permit
+Neuraxpharm / Galenicium,Levevitae Oral Solution 100mg/ml,HK-69284,36 Months,25℃,,,,2026-11-02,2026-11-02,permit
+Stellapharm,Ibuprofen Stella Film-coated Tablets 200mg,HK-69293,24 Months,30℃,,,,2026-11-09,2026-11-09,permit
+,,,,,,,,,,
+,,,,,,,,,,
+</script>
+    
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#page-title" aria-label="藥品註冊產品目錄首頁">
+        <span class="brand-mark" aria-hidden="true">＋</span>
+        <span>藥品資料庫</span>
+      </a>
+      <span class="header-note">產品註冊 · 品項資料</span>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">PRODUCT DIRECTORY</p>
+        <h1 id="page-title">藥品註冊產品目錄</h1>
+        <p class="intro-copy">集中查找產品、註冊編號與包裝資料。產品欄位保留來源檔案原文。</p>
+        <p class="source-note"><span class="source-dot" aria-hidden="true"></span>資料來源：藥品註冊產品庫 2026.11.10</p>
+      </section>
+
+      <section class="overview" aria-label="資料概覽">
+        <article class="stat-card">
+          <span class="stat-label">產品筆數</span>
+          <strong id="total-count" class="stat-value">—</strong>
+          <span class="stat-caption">目錄內的全部產品</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">HK-no.</span>
+          <strong id="hk-count" class="stat-value">—</strong>
+          <span class="stat-caption">資料含有效 HK 編號</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">製造商</span>
+          <strong id="manufacturer-count" class="stat-value">—</strong>
+          <span class="stat-caption">依來源資料名稱統計</span>
+        </article>
+      </section>
+
+      <section class="catalog" aria-labelledby="catalog-heading">
+        <div class="catalog-heading">
+          <div>
+            <p class="eyebrow">BROWSE CATALOG</p>
+            <h2 id="catalog-heading">產品清單</h2>
+          </div>
+          <p id="result-count" class="result-count" aria-live="polite">正在載入資料…</p>
+        </div>
+
+        <div class="filters" role="search" aria-label="搜尋及篩選產品">
+          <label class="search-field">
+            <span class="search-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">搜尋產品資料</span>
+            <input id="search-input" type="search" placeholder="搜尋產品、製造商、註冊編號…" autocomplete="off">
+            <kbd>Ctrl / ⌘ K</kbd>
+          </label>
+          <label class="filter-field">
+            <span>製造商</span>
+            <select id="manufacturer-filter">
+              <option value="">所有製造商</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>儲存溫度</span>
+            <select id="temperature-filter">
+              <option value="">所有溫度</option>
+            </select>
+          </label>
+          <label class="filter-field registration-field">
+            <span>註冊狀態</span>
+            <select id="registration-filter">
+              <option value="">全部產品</option>
+              <option value="hk-no">HK-no.</option>
+              <option value="registering">registering</option>
+              <option value="unregistered">unregistered</option>
+              <option value="medical-device">Medical device</option>
+              <option value="deregistered">Deregistered</option>
+            </select>
+          </label>
+          <button id="clear-filters" class="clear-button" type="button">清除篩選</button>
+        </div>
+        <p class="registration-rule">分類完全只依 CSV C 欄（HK-No.）：大小寫不敏感精確比對 Medical device、Deregistered、registering、unregistered；HK 編號（含 HK-/Hk- 或 HK 後接數字格式）歸 HK-no.；空值、Named patient 及其他無效或無法直接匹配的值低風險歸 unregistered。</p>
+
+        <div class="catalog-actions" aria-label="管理產品資料">
+          <button id="add-product" class="action-button is-primary" type="button">＋ 新增產品</button>
+          <button id="import-csv" class="action-button" type="button">匯入 CSV</button>
+          <input id="csv-file-input" class="csv-file-input" type="file" accept=".csv,text/csv">
+          <button id="save-html" class="action-button" type="button">下載更新版 HTML</button>
+          <button id="export-csv" class="action-button" type="button">下載完整 CSV</button>
+          <span id="storage-note" class="storage-note" role="status">修改保存在此瀏覽器；下載更新版 HTML 可將目前資料嵌入單檔，亦可下載 CSV 備份。</span>
+        </div>
+
+        <div id="catalog-status" class="catalog-status" role="status" hidden></div>
+        <div id="product-list" class="product-list" aria-live="polite"></div>
+        <nav id="pagination" class="pagination" aria-label="產品清單分頁" hidden>
+          <button id="previous-page" class="page-button" type="button">← 上一頁</button>
+          <span id="page-indicator" class="page-indicator"></span>
+          <button id="next-page" class="page-button" type="button">下一頁 →</button>
+        </nav>
+        <dialog id="product-dialog" class="product-dialog" aria-labelledby="dialog-title">
+          <form id="product-form" class="product-form" novalidate>
+            <div class="dialog-heading">
+              <div>
+                <h2 id="dialog-title"></h2>
+                <p id="dialog-description"></p>
+              </div>
+              <button id="dialog-close" class="dialog-close" type="button" aria-label="關閉">×</button>
+            </div>
+            <div id="product-form-content"></div>
+            <div id="product-form-actions" class="dialog-footer"></div>
+          </form>
+        </dialog>
+      </section>
+
+      <footer class="page-footer">
+        <span>產品資料依來源檔案呈現；空白欄位以「未填寫」標示。</span>
+        <span>資料版本 · 2026.11.10</span>
+      </footer>
+    </main>
+    <script>
+const PAGE_SIZE = 30;
+const STORAGE_PREFIX = "honton-drug-catalog-v1:";
+const FIELDS = [
+  ["Manufacturer", "製造商"],
+  ["Product", "產品名稱"],
+  ["HK-No.", "香港註冊編號"],
+  ["Shelf life", "有效期"],
+  ["Temp", "儲存溫度"],
+  ["Label", "標籤"],
+  ["Box", "外盒"],
+  ["PI", "說明書"],
+  ["Approved Date", "批准日期"],
+  ["Execution Date", "執行日期"],
+  ["Mark", "備註"],
+];
+
+const state = {
+  products: [],
+  headers: [],
+  page: 1,
+  storageKey: "",
+  storageAvailable: true,
+  editingIndex: -1,
+};
+
+const elements = {
+  totalCount: document.querySelector("#total-count"),
+  hkCount: document.querySelector("#hk-count"),
+  manufacturerCount: document.querySelector("#manufacturer-count"),
+  resultCount: document.querySelector("#result-count"),
+  search: document.querySelector("#search-input"),
+  manufacturer: document.querySelector("#manufacturer-filter"),
+  temperature: document.querySelector("#temperature-filter"),
+  registration: document.querySelector("#registration-filter"),
+  clear: document.querySelector("#clear-filters"),
+  status: document.querySelector("#catalog-status"),
+  list: document.querySelector("#product-list"),
+  pagination: document.querySelector("#pagination"),
+  previous: document.querySelector("#previous-page"),
+  next: document.querySelector("#next-page"),
+  pageIndicator: document.querySelector("#page-indicator"),
+  add: document.querySelector("#add-product"),
+  importCsv: document.querySelector("#import-csv"),
+  csvFile: document.querySelector("#csv-file-input"),
+  saveHtml: document.querySelector("#save-html"),
+  export: document.querySelector("#export-csv"),
+  storageNote: document.querySelector("#storage-note"),
+  dialog: document.querySelector("#product-dialog"),
+  form: document.querySelector("#product-form"),
+  dialogTitle: document.querySelector("#dialog-title"),
+  dialogDescription: document.querySelector("#dialog-description"),
+  dialogClose: document.querySelector("#dialog-close"),
+  formContent: document.querySelector("#product-form-content"),
+  formActions: document.querySelector("#product-form-actions"),
+};
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+
+    if (quoted) {
+      if (character === '"' && text[index + 1] === '"') {
+        cell += '"';
+        index += 1;
+      } else if (character === '"') {
+        quoted = false;
+      } else {
+        cell += character;
+      }
+    } else if (character === '"' && cell.length === 0) {
+      quoted = true;
+    } else if (character === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (character === "\n" || character === "\r") {
+      row.push(cell);
+      if (row.length > 1 || row[0].length > 0) rows.push(row);
+      row = [];
+      cell = "";
+      if (character === "\r" && text[index + 1] === "\n") index += 1;
+    } else {
+      cell += character;
+    }
+  }
+
+  if (quoted) throw new Error("CSV 檔案包含未配對的引號。");
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    if (row.length > 1 || row[0].length > 0) rows.push(row);
+  }
+
+  if (rows.length < 2) throw new Error("CSV 檔案沒有產品資料。");
+  const headers = rows[0].map((header, index) => (
+    index === 0 ? header.replace(/^\uFEFF/, "") : header
+  ));
+  const requiredHeaders = ["Manufacturer", "Product", "HK-No.", "Shelf life", "Temp", "Label", "Box", "PI", "Approved Date", "Execution Date", "Mark"];
+  if (requiredHeaders.some((header) => !headers.includes(header))) {
+    throw new Error("CSV 欄位與預期格式不符，請檢查資料來源。");
+  }
+
+  return rows.slice(1).map((values) => {
+    if (values.length !== headers.length) {
+      throw new Error(`CSV 資料欄數不一致（第 ${rows.indexOf(values) + 1} 列）。`);
+    }
+    return Object.fromEntries(headers.map((header, index) => [header, values[index]]));
+  });
+}
+
+function setOptions(select, values, firstLabel) {
+  const firstOption = select.options[0];
+  firstOption.textContent = firstLabel;
+  select.replaceChildren(firstOption);
+  const collator = new Intl.Collator("zh-Hant", { numeric: true, sensitivity: "base" });
+  values.sort(collator.compare).forEach((value) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    select.append(option);
+  });
+}
+
+function hasRegistration(product) {
+  return Boolean(product["HK-No."]?.trim());
+}
+
+const REGISTRATION_STATUSES = [
+  { key: "medical-device", label: "Medical device", className: "status-medical-device" },
+  { key: "deregistered", label: "Deregistered", className: "status-deregistered" },
+  { key: "registering", label: "registering", className: "status-registering" },
+  { key: "hk-no", label: "HK-no.", className: "status-hk-no" },
+  { key: "unregistered", label: "unregistered", className: "status-unregistered" },
+];
+
+function getRegistrationStatus(product) {
+  const cValue = String(product["HK-No."] || "").trim();
+  const cKey = cValue.toLocaleLowerCase();
+
+  if (cKey === "medical device") return REGISTRATION_STATUSES[0];
+  if (cKey === "deregistered") return REGISTRATION_STATUSES[1];
+  if (cKey === "registering") return REGISTRATION_STATUSES[2];
+  if (/^hk-?[0-9]+(?:[a-z0-9.-]*)?$/i.test(cValue)) return REGISTRATION_STATUSES[3];
+  return REGISTRATION_STATUSES[4];
+}
+
+function updateOverview(products) {
+  elements.totalCount.textContent = products.length.toLocaleString("zh-Hant");
+  elements.hkCount.textContent = products
+    .filter((product) => getRegistrationStatus(product).key === "hk-no")
+    .length.toLocaleString("zh-Hant");
+  elements.manufacturerCount.textContent = new Set(
+    products.map((product) => product.Manufacturer.trim()).filter(Boolean),
+  ).size.toLocaleString("zh-Hant");
+}
+
+function makeDetail(label, value) {
+  const detail = document.createElement("div");
+  detail.className = "detail";
+
+  const labelElement = document.createElement("span");
+  labelElement.className = "detail-label";
+  labelElement.textContent = label;
+
+  const valueElement = document.createElement("span");
+  valueElement.className = `detail-value${value ? "" : " is-empty"}`;
+  valueElement.textContent = value || "未填寫";
+
+  detail.append(labelElement, valueElement);
+  return detail;
+}
+
+function makeProductCard(product, index) {
+  const card = document.createElement("article");
+  card.className = "product-card";
+
+  const topline = document.createElement("div");
+  topline.className = "product-topline";
+  const heading = document.createElement("div");
+  heading.className = "product-heading";
+
+  const name = document.createElement("h3");
+  name.className = "product-name";
+  name.textContent = product.Product || "未命名產品";
+
+  const manufacturer = document.createElement("p");
+  manufacturer.className = "product-manufacturer";
+  manufacturer.textContent = product.Manufacturer
+    ? `製造商 · ${product.Manufacturer}`
+    : "製造商 · 未填寫";
+  heading.append(name, manufacturer);
+
+  const registration = document.createElement("span");
+  const status = getRegistrationStatus(product);
+  registration.className = `registration-badge ${status.className}`;
+  registration.textContent = status.label;
+  if (product["HK-No."]) {
+    registration.title = `HK-No.：${product["HK-No."]}`;
+  }
+  topline.append(heading, registration);
+
+  const details = document.createElement("div");
+  details.className = "product-details";
+  FIELDS.slice(2).forEach(([field, label]) => {
+    details.append(makeDetail(label, product[field]));
+  });
+  const content = document.createElement("div");
+  content.className = "product-card-content";
+  content.append(details);
+
+  const actions = document.createElement("div");
+  actions.className = "product-actions";
+  const editButton = document.createElement("button");
+  editButton.className = "row-action-button";
+  editButton.type = "button";
+  editButton.dataset.productAction = "edit";
+  editButton.textContent = "編輯";
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "row-action-button is-danger";
+  deleteButton.type = "button";
+  deleteButton.dataset.productAction = "delete";
+  deleteButton.textContent = "刪除";
+  actions.append(editButton, deleteButton);
+  content.append(actions);
+
+  card.setAttribute("aria-label", `${product.Product || "未命名產品"}，第 ${index} 筆`);
+  card.append(topline, content);
+  return card;
+}
+
+function getFilteredProducts() {
+  const query = elements.search.value.trim().toLocaleLowerCase();
+  const manufacturer = elements.manufacturer.value;
+  const temperature = elements.temperature.value;
+  const registration = elements.registration.value;
+
+  return state.products.filter((product) => {
+    if (manufacturer && product.Manufacturer !== manufacturer) return false;
+    if (temperature && product.Temp !== temperature) return false;
+    if (registration && getRegistrationStatus(product).key !== registration) return false;
+    if (query) {
+      const searchable = [
+        ...Object.values(product),
+        getRegistrationStatus(product).label,
+        product["HK-No."] ? `HK-No. ${product["HK-No."]}` : "",
+      ].join(" ").toLocaleLowerCase();
+      if (!searchable.includes(query)) return false;
+    }
+    return true;
+  });
+}
+
+function render() {
+  const filtered = getFilteredProducts();
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  state.page = Math.min(state.page, pageCount);
+  const start = (state.page - 1) * PAGE_SIZE;
+  const pageProducts = filtered.slice(start, start + PAGE_SIZE);
+  elements.list.replaceChildren();
+
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-results";
+    const heading = document.createElement("strong");
+    heading.textContent = "找不到符合條件的產品";
+    const suggestion = document.createElement("span");
+    suggestion.textContent = "請嘗試其他關鍵字或清除篩選條件。";
+    empty.append(heading, suggestion);
+    elements.list.append(empty);
+  } else {
+    const cards = pageProducts.map((product, index) => makeProductCard(product, start + index + 1));
+    elements.list.append(...cards);
+    cards.forEach((card, index) => {
+      card.dataset.productIndex = String(state.products.indexOf(pageProducts[index]));
+    });
+  }
+
+  elements.resultCount.textContent = filtered.length === state.products.length
+    ? `共 ${filtered.length.toLocaleString("zh-Hant")} 項產品`
+    : `找到 ${filtered.length.toLocaleString("zh-Hant")} 項產品`;
+  elements.pagination.hidden = filtered.length <= PAGE_SIZE;
+  elements.previous.disabled = state.page === 1;
+  elements.next.disabled = state.page === pageCount;
+  elements.pageIndicator.textContent = `第 ${state.page} / ${pageCount} 頁`;
+}
+
+function showNotice(message, isError = false) {
+  elements.status.hidden = !message;
+  elements.status.classList.toggle("is-error", isError);
+  elements.status.textContent = message;
+}
+
+function setLoadError(message) {
+  showNotice(message, true);
+  elements.resultCount.textContent = "資料載入失敗";
+}
+
+function saveProducts() {
+  if (!state.storageAvailable) {
+    showNotice("此瀏覽器禁止本機儲存；修改僅保留在目前頁面，請先下載 CSV 備份。", true);
+    return false;
+  }
+
+  try {
+    localStorage.setItem(state.storageKey, JSON.stringify(state.products));
+    elements.storageNote.textContent = "修改保存在此瀏覽器；下載更新版 HTML 可將目前資料嵌入單檔，亦可下載 CSV 備份。";
+    return true;
+  } catch (error) {
+    state.storageAvailable = false;
+    elements.storageNote.textContent = "本機儲存失敗，請下載更新版 HTML 或 CSV 備份修改。";
+    showNotice(`無法保存至此瀏覽器（${error.message}）；修改僅暫留此頁，請下載 CSV 備份。`, true);
+    return false;
+  }
+}
+
+function refreshFilterOptions() {
+  const selectedManufacturer = elements.manufacturer.value;
+  const selectedTemperature = elements.temperature.value;
+  const manufacturers = [...new Set(
+    state.products.map((product) => product.Manufacturer.trim()).filter(Boolean),
+  )];
+  const temperatures = [...new Set(
+    state.products.map((product) => product.Temp.trim()).filter(Boolean),
+  )];
+  setOptions(elements.manufacturer, manufacturers, "所有製造商");
+  setOptions(elements.temperature, temperatures, "所有溫度");
+  if (manufacturers.includes(selectedManufacturer)) elements.manufacturer.value = selectedManufacturer;
+  if (temperatures.includes(selectedTemperature)) elements.temperature.value = selectedTemperature;
+}
+
+function createDialogButton(label, className = "dialog-button") {
+  const button = document.createElement("button");
+  button.className = className;
+  button.type = "button";
+  button.textContent = label;
+  return button;
+}
+
+function openEditor(index = -1) {
+  state.editingIndex = index;
+  const existing = index === -1 ? null : state.products[index];
+  elements.dialogTitle.textContent = existing ? "編輯產品資料" : "新增產品";
+  elements.dialogDescription.textContent = "欄位保留來源資料原文；沒有資料的欄位可留空。";
+  elements.formContent.replaceChildren();
+  elements.formActions.replaceChildren();
+
+  const grid = document.createElement("div");
+  grid.className = "product-form-grid";
+  FIELDS.forEach(([field, label]) => {
+    const wrapper = document.createElement("label");
+    wrapper.className = "product-form-field";
+    wrapper.htmlFor = `product-field-${field}`;
+    const title = document.createElement("span");
+    title.textContent = label;
+    const input = field === "Mark"
+      ? document.createElement("textarea")
+      : document.createElement("input");
+    input.id = `product-field-${field}`;
+    input.name = field;
+    if (input instanceof HTMLInputElement) {
+      input.type = "text";
+      input.autocomplete = "off";
+    }
+    input.value = existing ? existing[field] : "";
+    wrapper.append(title, input);
+    grid.append(wrapper);
+  });
+  elements.formContent.append(grid);
+
+  const cancel = createDialogButton("取消");
+  cancel.addEventListener("click", () => elements.dialog.close());
+  const save = createDialogButton("儲存資料", "dialog-button is-primary");
+  save.type = "submit";
+  elements.formActions.append(cancel, save);
+  elements.dialog.showModal();
+  elements.form.querySelector("input").focus();
+}
+
+function confirmDelete(index) {
+  const product = state.products[index];
+  if (!product) return;
+  elements.dialogTitle.textContent = "刪除產品";
+  elements.dialogDescription.textContent = "此操作會同步保存至本機瀏覽器。";
+  elements.formContent.replaceChildren();
+  const confirmation = document.createElement("p");
+  confirmation.className = "delete-confirmation";
+  confirmation.textContent = `確定刪除「${product.Product || "未命名產品"}」嗎？刪除後可從原始 CSV 重新建立。`;
+  elements.formContent.append(confirmation);
+  elements.formActions.replaceChildren();
+  const cancel = createDialogButton("取消");
+  cancel.addEventListener("click", () => elements.dialog.close());
+  const remove = createDialogButton("確定刪除", "dialog-button is-primary");
+  remove.addEventListener("click", () => {
+    state.products.splice(index, 1);
+    state.page = Math.min(state.page, Math.max(1, Math.ceil(state.products.length / PAGE_SIZE)));
+    refreshFilterOptions();
+    updateOverview(state.products);
+    render();
+    elements.dialog.close();
+    showNotice(`已刪除產品；目前資料共 ${state.products.length} 筆。`);
+    saveProducts();
+  });
+  elements.formActions.append(cancel, remove);
+  elements.dialog.showModal();
+}
+
+function serializeCsv(products) {
+  const escapeCell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+  return [
+    state.headers.map(escapeCell).join(","),
+    ...products.map((product) => state.headers.map((header) => escapeCell(product[header])).join(",")),
+  ].join("\r\n") + "\r\n";
+}
+
+function exportCsv() {
+  const csv = `\uFEFF${serializeCsv(state.products)}`;
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const downloadUrl = URL.createObjectURL(blob);
+  const download = document.createElement("a");
+  const date = new Date();
+  const dateStamp = [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("");
+  download.href = downloadUrl;
+  download.download = `drug-products-${dateStamp}.csv`;
+  document.body.append(download);
+  download.click();
+  download.remove();
+  window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+  showNotice(`已匯出完整 CSV，共 ${state.products.length} 筆產品。下載後可用試算表開啟或取代原始 CSV。`);
+}
+
+function escapeCatalogCsvForHtml(csv) {
+  return csv
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\r/g, "&#13;")
+    .replace(/\n/g, "&#10;");
+}
+
+function decodeCatalogCsvFromHtml(csv) {
+  return csv
+    .replace(/&#13;/g, "\r")
+    .replace(/&#10;/g, "\n")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
+function buildUpdatedHtml() {
+  const catalogBlock = /(<script\b(?=[^>]*\bid=["']catalog-data["'])(?=[^>]*\btype=["']text\/plain["'])[^>]*>)([\s\S]*?)(<\/script\s*>)/i;
+  const html = document.documentElement.outerHTML;
+  if (!catalogBlock.test(html)) {
+    throw new Error("HTML 未包含可更新的 catalog-data 區塊。");
+  }
+
+  const csv = serializeCsv(state.products);
+  return html.replace(catalogBlock, (_match, openingTag, _oldCsv, closingTag) => {
+    const safeOpeningTag = openingTag
+      .replace(/\sdata-encoding=["'][^"']*["']/i, "")
+      .replace(/>$/, ' data-encoding="html-escaped">');
+    return `${safeOpeningTag}${escapeCatalogCsvForHtml(csv)}${closingTag}`;
+  });
+}
+
+function downloadUpdatedHtml() {
+  try {
+    const html = `\uFEFF${buildUpdatedHtml()}`;
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const downloadUrl = URL.createObjectURL(blob);
+    const download = document.createElement("a");
+    const date = new Date();
+    const dateStamp = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0"),
+    ].join("");
+    const timeStamp = [
+      String(date.getHours()).padStart(2, "0"),
+      String(date.getMinutes()).padStart(2, "0"),
+      String(date.getSeconds()).padStart(2, "0"),
+    ].join("");
+    download.href = downloadUrl;
+    download.download = `drug-catalog-updated-${dateStamp}-${timeStamp}.html`;
+    document.body.append(download);
+    download.click();
+    download.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    showNotice(`已下載更新版 HTML，內含目前 ${state.products.length} 筆產品資料；請以新檔開啟以載入更新後資料。`);
+  } catch (error) {
+    showNotice(`無法建立更新版 HTML：${error.message}`, true);
+  }
+}
+
+const REQUIRED_HEADERS = [
+  "Manufacturer",
+  "Product",
+  "HK-No.",
+  "Shelf life",
+  "Temp",
+  "Label",
+  "Box",
+  "PI",
+  "Approved Date",
+  "Execution Date",
+  "Mark",
+];
+
+async function readCsvFile(file) {
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return new TextDecoder("utf-16le").decode(bytes);
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    return new TextDecoder("utf-16be").decode(bytes);
+  }
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+function normalizeImportedProducts(products) {
+  const missing = REQUIRED_HEADERS.filter((header) => (
+    products.length > 0 ? !(header in products[0]) : false
+  ));
+  if (missing.length > 0) {
+    throw new Error(`CSV 缺少欄位：${missing.join("、")}`);
+  }
+  return products.map((product) => Object.fromEntries(
+    REQUIRED_HEADERS.map((header) => [header, String(product[header] ?? "")]),
+  ));
+}
+
+async function importCsvFile(file) {
+  if (!file) return;
+
+  try {
+    const text = await readCsvFile(file);
+    const parsed = parseCsv(text);
+    const imported = normalizeImportedProducts(parsed);
+    state.headers = REQUIRED_HEADERS.slice();
+    state.products = imported;
+    state.page = 1;
+    clearFilters();
+    refreshFilterOptions();
+    updateOverview(state.products);
+    render();
+
+    const saved = saveProducts();
+    if (saved) {
+      showNotice(`已匯入「${file.name}」，共 ${imported.length} 筆資料；修改已保存至此瀏覽器。`);
+    } else {
+      showNotice(`已匯入「${file.name}」，共 ${imported.length} 筆資料；請下載 CSV 備份。`, true);
+    }
+  } catch (error) {
+    showNotice(`匯入失敗：${error.message}`, true);
+  } finally {
+    elements.csvFile.value = "";
+  }
+}
+
+function loadProducts() {
+  try {
+    const source = document.querySelector("#catalog-data");
+    if (!source) throw new Error("HTML 未包含內嵌的產品資料。");
+    const catalogCsv = source.dataset.encoding === "html-escaped"
+      ? decodeCatalogCsvFromHtml(source.textContent)
+      : source.textContent;
+    const originalProducts = parseCsv(catalogCsv);
+    state.headers = Object.keys(originalProducts[0]);
+    state.products = originalProducts;
+    state.storageKey = `${STORAGE_PREFIX}${location.pathname}`;
+
+    let saved = null;
+    try {
+      saved = localStorage.getItem(state.storageKey);
+    } catch (error) {
+      state.storageAvailable = false;
+      elements.storageNote.textContent = "無法使用本機儲存；修改後請下載更新版 HTML 或 CSV 備份。";
+      showNotice(`無法讀取此瀏覽器的本機保存資料（${error.message}）；目前顯示原始產品清單。`, true);
+    }
+
+    if (saved !== null) {
+      try {
+        const products = JSON.parse(saved);
+        const valid = Array.isArray(products) && products.every((product) => (
+          product && state.headers.every((header) => typeof product[header] === "string")
+        ));
+        if (!valid) throw new Error("儲存的產品資料格式無效。");
+        state.products = products;
+        showNotice(`已載入此瀏覽器保存的 ${products.length} 筆修改資料。`);
+      } catch (error) {
+        showNotice(`本機保存的修改無法讀取（${error.message}）；目前顯示原始產品清單，再次保存修改即可覆蓋舊資料。`, true);
+      }
+    } else if (state.storageAvailable) {
+      showNotice("");
+    }
+
+    updateOverview(state.products);
+    refreshFilterOptions();
+    if (state.storageAvailable) {
+      elements.storageNote.textContent = "修改保存在此瀏覽器；下載更新版 HTML 可將目前資料嵌入單檔，亦可下載 CSV 備份。";
+    }
+    render();
+  } catch (error) {
+    setLoadError(`目錄資料未能載入：${error.message} 請確認 HTML 檔案完整。`);
+    elements.list.replaceChildren();
+  }
+}
+
+function clearFilters() {
+  elements.search.value = "";
+  elements.manufacturer.value = "";
+  elements.temperature.value = "";
+  elements.registration.value = "";
+  state.page = 1;
+  render();
+  elements.search.focus();
+}
+
+elements.search.addEventListener("input", () => {
+  state.page = 1;
+  render();
+});
+elements.manufacturer.addEventListener("change", () => {
+  state.page = 1;
+  render();
+});
+elements.temperature.addEventListener("change", () => {
+  state.page = 1;
+  render();
+});
+elements.registration.addEventListener("change", () => {
+  state.page = 1;
+  render();
+});
+elements.clear.addEventListener("click", clearFilters);
+elements.add.addEventListener("click", () => openEditor());
+elements.importCsv.addEventListener("click", () => elements.csvFile.click());
+elements.csvFile.addEventListener("change", () => {
+  const file = elements.csvFile.files?.[0];
+  if (file) importCsvFile(file);
+});
+elements.saveHtml.addEventListener("click", downloadUpdatedHtml);
+elements.export.addEventListener("click", exportCsv);
+elements.dialogClose.addEventListener("click", () => elements.dialog.close());
+elements.dialog.addEventListener("click", (event) => {
+  if (event.target === elements.dialog) elements.dialog.close();
+});
+elements.form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const formData = new FormData(elements.form);
+  const previous = state.editingIndex === -1 ? null : state.products[state.editingIndex];
+  const product = Object.fromEntries(state.headers.map((header) => {
+    const control = elements.form.elements.namedItem(header);
+    const rawValue = previous?.[header] ?? "";
+    const displayedValue = control instanceof HTMLTextAreaElement
+      ? rawValue.replace(/\r\n?/g, "\n")
+      : rawValue.replace(/[\r\n]/g, "");
+    const currentValue = String(formData.get(header) ?? "");
+    return [header, previous && currentValue === displayedValue ? rawValue : currentValue];
+  }));
+  if (state.editingIndex === -1) {
+    state.products.push(product);
+  } else {
+    state.products[state.editingIndex] = product;
+  }
+  elements.dialog.close();
+  refreshFilterOptions();
+  updateOverview(state.products);
+  state.page = Math.floor(state.products.indexOf(product) / PAGE_SIZE) + 1;
+  render();
+  const saved = saveProducts();
+  if (saved) showNotice(`已${state.editingIndex === -1 ? "新增" : "更新"}產品；修改已保存在此瀏覽器。`);
+});
+elements.list.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-product-action]");
+  if (!button) return;
+  const card = button.closest("[data-product-index]");
+  if (!card) return;
+  const index = Number(card.dataset.productIndex);
+  if (button.dataset.productAction === "edit") openEditor(index);
+  if (button.dataset.productAction === "delete") confirmDelete(index);
+});
+elements.previous.addEventListener("click", () => {
+  state.page -= 1;
+  render();
+});
+elements.next.addEventListener("click", () => {
+  state.page += 1;
+  render();
+});
+document.addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    elements.search.focus();
+  }
+});
+
+loadProducts();
+
+    </script>
+  </body>
+</html>
