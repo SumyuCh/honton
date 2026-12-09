@@ -1,2 +1,23 @@
-# honton
-honton
+# honton — 資料庫頁面合集
+
+將原本分屬三個功能分支嘅資料庫頁面整合到單一 commit，各組檔案放喺自己嘅子目錄，避免同名檔案（`README.md`、`index.html`）互相覆蓋。
+
+## 目錄
+
+| 子目錄 | 內容 | 使用方式 |
+| --- | --- | --- |
+| `bus-routes/` | 香港、深圳、蘇州巴士路線資料庫，共 4 個單檔 HTML | 直接用瀏覽器開啟任何一個 `.html`；支援 CSV 匯入／匯出、關鍵字搜尋、行內編輯，毋須伺服器 |
+| `drug-catalog/` | 藥品註冊產品目錄（單檔離線版） | 開啟 `index.html`；`readonly.html` 為唯讀版、`drug-catalog-save-html.html` 為存檔變體、`data/products.csv` 為原始來源 |
+| `drug-registration/` | 藥品註冊產品資料庫網站（原生 HTML/CSS/JS） | 喺子目錄啟動靜態伺服器（例如 `python -m http.server 8000`）再開 `index.html`；頁面讀取 `data/drug-registration-products-2026-11-10.csv` |
+
+`drug-catalog/README.md` 同 `drug-registration/README.md` 保留咗原本兩份詳細說明（註冊狀態判定規則、CSV 欄位、本機預覽等）。
+
+## 分支
+
+原本三個功能分支保持不變：
+
+- `sumyuch-csv-import-export`
+- `sumyuch-drug-catalog-static-site`
+- `sumyuch-drug-registration-products`
+
+本分支 `all-databases` 以單一 commit 收錄上述全部內容。
